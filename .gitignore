@@ -1,0 +1,26 @@
+# Dependencies (downloaded libraries, never saved to Git)
+node_modules
+
+# Secrets (real settings and keys, never saved to Git)
+.env
+.env.*
+!.env.example
+
+# Build output
+dist
+build
+
+# Logs
+*.log
+
+# Test output
+coverage
+playwright-report
+test-results
+
+# Editor and operating system files
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+desktop.ini
