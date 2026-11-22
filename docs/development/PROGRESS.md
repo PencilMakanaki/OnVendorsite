@@ -30,11 +30,10 @@ MongoDB is not installed yet (planned for Phase 3).
 - .gitignore: .env and node_modules are ignored, .env.example is not. Passed.
 - Server: started and /api/v1/health returned success JSON in the browser. Passed.
 - Client production build: both entry pages built without warnings. Passed.
-- Client pages displayed in the browser in dev mode: NOT YET CONFIRMED.
+- Client pages (storefront and agent) displayed in the browser in dev mode, with readable text at 200% zoom and no errors, as reported by the project owner. Passed.
 - Colour contrast and screen-reader checks: not yet performed (Phase 17).
 
 ### Outstanding
-- Confirm the browser check above.
 - Add automated tests (Phase 3 onwards).
 
 ### Next
