@@ -59,7 +59,7 @@ identity models.
 - Health route with database running showed "database":"connected". Passed.
 - Server with database stopped failed to start with ECONNREFUSED and a clear
   message. Passed.
-- Transactions (commit and rollback): NOT YET TESTED.
+- Transactions on the replica set: a completed transaction kept its data and a deliberately failed one rolled back (server/scripts/check-transactions.js). Passed.
 
 ### Not done yet
-- Transaction test, identity models, automated tests.
+- Identity models and automated tests.
