@@ -11,7 +11,16 @@ function readPort() {
   return port;
 }
 
+function requireSetting(name) {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing required setting ${name}. Copy .env.example to .env and fill it in.`);
+  }
+  return value;
+}
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: readPort(),
+  mongodbUri: requireSetting('MONGODB_URI'),
 };
