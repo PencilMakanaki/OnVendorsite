@@ -1,0 +1,42 @@
+# Development Progress
+
+## Phase 1: Planning and architecture
+Completed. Architecture document approved 22 November 2026.
+
+## Phase 2: Project initialisation
+
+### Installed versions (as reported by the tools on 22 November 2026)
+
+| Tool | Version |
+|---|---|
+| Node.js | 26.13.1 |
+| npm | 11.11.0 |
+| Git | 2.55.0.windows.5 |
+| Express | 5.3.0 |
+| React and React DOM | 19.3.1 |
+| Vite | 8.3.8 |
+| @vitejs/plugin-react | 6.3.0 |
+
+MongoDB is not installed yet (planned for Phase 3).
+
+### Implemented
+- npm workspaces monorepo (client and server)
+- .gitignore protecting secrets, dependencies and build output
+- Express server with GET /api/v1/health
+- React + Vite client with storefront and agent entry pages
+- First design variables and focus styling in global.css
+
+### Tests performed and results
+- .gitignore: .env and node_modules are ignored, .env.example is not. Passed.
+- Server: started and /api/v1/health returned success JSON in the browser. Passed.
+- Client production build: both entry pages built without warnings. Passed.
+- Client pages displayed in the browser in dev mode: NOT YET CONFIRMED.
+- Colour contrast and screen-reader checks: not yet performed (Phase 17).
+
+### Outstanding
+- Confirm the browser check above.
+- Add automated tests (Phase 3 onwards).
+
+### Next
+Phase 3: MongoDB installation as a replica set, database connection and
+identity models.
