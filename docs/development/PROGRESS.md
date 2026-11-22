@@ -39,3 +39,27 @@ MongoDB is not installed yet (planned for Phase 3).
 ### Next
 Phase 3: MongoDB installation as a replica set, database connection and
 identity models.
+## Phase 3: MongoDB connection and identity models (in progress)
+
+### Installed versions (as reported by the tools on 22 November 2026)
+
+| Tool | Version |
+|---|---|
+| MongoDB Server | 8.0.8 |
+| mongosh | 2.3.1 |
+| Mongoose | 9.12.3 |
+
+### Done so far
+- OnVendorsite replica set rs0 running on port 27018. isWritablePrimary
+  returned true.
+- Server connects to the database before listening. The health route reports
+  database connected or disconnected.
+
+### Tests performed and results
+- Health route with database running showed "database":"connected". Passed.
+- Server with database stopped failed to start with ECONNREFUSED and a clear
+  message. Passed.
+- Transactions (commit and rollback): NOT YET TESTED.
+
+### Not done yet
+- Transaction test, identity models, automated tests.
