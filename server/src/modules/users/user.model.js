@@ -35,6 +35,9 @@ const userSchema = new mongoose.Schema(
     phoneVerifiedAt: Date,
     passwordChangedAt: Date,
     lastLoginAt: Date,
+    termsAcceptedAt: Date,
+    privacyAcceptedAt: Date,
+    policyVersion: String,
   },
   { timestamps: true }
 );

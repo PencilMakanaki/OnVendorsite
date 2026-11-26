@@ -1,10 +1,13 @@
 import express from 'express';
 import mongoose from 'mongoose';
+import { authRouter } from './modules/auth/auth.routes.js';
+import { notFoundHandler, errorHandler } from './middleware/error-handler.js';
 
 export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
+  app.use(express.json({ limit: '10kb' }));
 
   app.get('/api/v1/health', (req, res) => {
     const databaseConnected = mongoose.connection.readyState === 1;
@@ -19,6 +22,11 @@ export function createApp() {
       },
     });
   });
+
+  app.use('/api/v1/auth', authRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }
