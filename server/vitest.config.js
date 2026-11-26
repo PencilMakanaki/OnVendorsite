@@ -19,6 +19,8 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       MONGODB_URI: testUri,
+      CODE_HMAC_SECRET: 'test-only-secret-never-used-outside-automated-tests-0123456789',
+      EMAIL_PROVIDER: 'memory',
     },
   },
 });

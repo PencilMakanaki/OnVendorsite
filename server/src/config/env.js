@@ -19,8 +19,35 @@ function requireSetting(name) {
   return value;
 }
 
+function readCodeSecret() {
+  const secret = requireSetting('CODE_HMAC_SECRET');
+  if (secret.length < 32 || secret.startsWith('replace-me')) {
+    throw new Error('CODE_HMAC_SECRET must be a random value of at least 32 characters.');
+  }
+  return secret;
+}
+
+function readEmailProvider(nodeEnv) {
+  const provider = process.env.EMAIL_PROVIDER || 'console';
+
+  if (!['console', 'memory'].includes(provider)) {
+    throw new Error(`Unknown EMAIL_PROVIDER "${provider}". Use "console".`);
+  }
+  if (nodeEnv === 'production') {
+    throw new Error('No real email provider exists yet, so the server cannot run in production.');
+  }
+  if (provider === 'memory' && nodeEnv !== 'test') {
+    throw new Error('The "memory" email provider is only for automated tests.');
+  }
+  return provider;
+}
+
+const nodeEnv = process.env.NODE_ENV || 'development';
+
 export const env = {
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   port: readPort(),
   mongodbUri: requireSetting('MONGODB_URI'),
+  codeHmacSecret: readCodeSecret(),
+  emailProvider: readEmailProvider(nodeEnv),
 };

@@ -38,6 +38,7 @@ const userSchema = new mongoose.Schema(
     termsAcceptedAt: Date,
     privacyAcceptedAt: Date,
     policyVersion: String,
+    lastRegistrationNoticeAt: Date,
   },
   { timestamps: true }
 );

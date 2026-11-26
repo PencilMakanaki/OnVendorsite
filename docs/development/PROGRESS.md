@@ -99,3 +99,21 @@ identity models.
 - Outstanding before launch: rate limiting, security headers and CORS, no email
   is sent yet (the response message promises a code that does not exist until
   step 3), phone ownership verification, legal text.
+
+### Step 3: Email verification
+- Verification codes (decision 19), email adapter with console and memory
+  providers (decision 20), activation on email verification for customers only
+  (decision 21).
+- Endpoints: POST /api/v1/auth/verify-email and /resend-verification.
+- New settings: CODE_HMAC_SECRET (at least 32 characters, required) and
+  EMAIL_PROVIDER. The server refuses to start in production until a real email
+  provider exists.
+- Known limitation: resend and verify responses are identical, but response
+  TIME can still reveal which emails are waiting for verification, because only
+  those trigger an email. To be fixed with a background job queue before launch.
+- Not yet done: rate limiting by IP address, real email provider, SMS and phone
+  verification, email deliverability setup (SPF, DKIM), legal text.
+- Test result (26 November 2026): 62 tests passed (16 new verification tests).
+  A Mongoose deprecation warning for the "new" option was fixed by using
+  returnDocument: 'after'. The console email adapter has not yet been checked
+  by hand.

@@ -14,16 +14,18 @@ function nameField(label) {
     .regex(NAME_PATTERN, `${label} contains characters that are not allowed.`);
 }
 
+const emailField = z
+  .string({ message: 'Email is required.' })
+  .trim()
+  .toLowerCase()
+  .max(254, 'Email address is too long.')
+  .email('Email address is not valid.');
+
 export const registerSchema = z
   .strictObject({
     firstName: nameField('First name'),
     lastName: nameField('Last name'),
-    email: z
-      .string({ message: 'Email is required.' })
-      .trim()
-      .toLowerCase()
-      .max(254, 'Email address is too long.')
-      .email('Email address is not valid.'),
+    email: emailField,
     phone: z
       .string({ message: 'Phone number is required.' })
       .trim()
@@ -52,3 +54,15 @@ export const registerSchema = z
       });
     }
   });
+
+export const verifyEmailSchema = z.strictObject({
+  email: emailField,
+  code: z
+    .string({ message: 'Code is required.' })
+    .trim()
+    .regex(/^\d{6}$/, 'Code must be exactly 6 digits.'),
+});
+
+export const resendVerificationSchema = z.strictObject({
+  email: emailField,
+});

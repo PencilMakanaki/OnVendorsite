@@ -81,3 +81,23 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
 18. **Phone numbers:** Nigerian local numbers (0 followed by 10 digits) are
     converted to +234 form. Other numbers must start with + and a country code.
     Format checking does not prove ownership. Ownership is verified by SMS later.
+
+## Approved 26 November 2026 (email verification)
+
+19. **Verification codes:** 6-digit codes from a cryptographically secure
+    generator, valid 15 minutes, 5 attempts per code (counted atomically, so
+    parallel guesses cannot exceed the limit), resend cooldown 60 seconds, at
+    most 5 codes per hour per account. Only the newest code for an account can
+    be used. Codes are stored as HMAC-SHA256 with a server secret
+    (CODE_HMAC_SECRET) and the user id, never in plain text. The attempt limit
+    and short expiry are the real protection against guessing, because a
+    6-digit code has only a million possibilities. All failures return the same
+    generic response.
+20. **Email delivery:** a provider adapter with a console adapter (development)
+    and an in-memory adapter (tests). The server refuses to start in
+    production until a real provider exists. A real provider is chosen later.
+    Emails are plain text.
+21. **Activation:** verifying the email activates a customer account for now.
+    Phone verification is added when an SMS provider is chosen. The
+    verification endpoints only work for customer accounts, so other roles
+    can never skip their approval process.
