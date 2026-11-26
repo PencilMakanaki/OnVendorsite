@@ -67,3 +67,35 @@ identity models.
 - Sessions, login attempts, verification codes, invitations (Phase 4).
 - Password hashing, MFA and any login logic (Phase 4).
 - Access control on the database (required before staging and production).
+
+## Phase 4: Authentication and security (in progress)
+
+### Step 1: Password hashing
+- Argon2id via node:crypto with our own PHC-string wrapper
+  (server/src/modules/auth/password.service.js).
+- 15 automated tests passed (random salts, right and wrong password, Unicode
+  normalisation, tampered and malformed hashes, rehash detection, length
+  rules).
+- Hash timing on the development computer on 26 November 2026, five runs: hash
+  261 to 312 ms, verify 256 to 303 ms (64 MiB, 3 passes, 1 thread). Settings
+  confirmed for development. Re-measure on production hardware, and check peak
+  memory when several logins arrive at once.
+- Not verified: compatibility of our stored format with other Argon2 software,
+  because no independent reference value was tested. This does not matter
+  while only our code reads these hashes.
+- Before deployment: re-check the Node documentation stability label for
+  argon2, and review memory settings against production hosting limits.
+
+### Step 2: Customer registration
+- POST /api/v1/auth/register (customer only), Zod validation (strict objects),
+  neutral duplicate handling, Nigerian phone normalisation, consent records
+  (policyVersion draft-0, not final legal text), JSON error handler,
+  10 KB body limit.
+- Installed: zod 4.6.7, supertest 7.3.2, vitest 5.1.2.
+- 46 automated tests passed across the project (20 new: 4 phone, 16
+  registration).
+- Not verified: response-time equality between new and duplicate
+  registrations (both paths hash the password, but timing was not measured).
+- Outstanding before launch: rate limiting, security headers and CORS, no email
+  is sent yet (the response message promises a code that does not exist until
+  step 3), phone ownership verification, legal text.
