@@ -50,4 +50,34 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
 12. **Automated tests:** Vitest, run against a separate database named
     onvendorsite_test on the port 27018 instance, so tests never touch
     development data.
-EOF
+    cat >> docs/architecture/DECISIONS.md << 'EOF'
+
+## Approved 26 November 2026 (password storage and customer registration)
+
+13. **Password hashing:** Argon2id using Node's built-in node:crypto (async
+    version, so the server is not blocked), wrapped in our own small, tested
+    module. Hashes are stored as PHC strings that record their own settings,
+    so settings can be strengthened later and passwords re-hashed at next
+    login. Settings: 64 MiB memory, 3 passes, 1 thread, confirmed by timing on
+    the development computer (about 260 to 310 ms per hash). Re-check the Node
+    documentation stability label for argon2 before deployment, and revisit
+    memory settings against production hosting limits.
+14. **Password rules:** minimum 10 and maximum 128 characters (counted after
+    normalisation), no forced symbols or capital letters. Text is normalised
+    (NFKC) before hashing. The minimum is applied when passwords are set, not
+    when they are checked, so a later tightening never locks existing users out.
+    A common-password check may be added later.
+15. **Input validation:** Zod schemas validate every request body. Request
+    objects are strict: unexpected fields (such as role or permissions) cause a
+    rejection. Fields must be plain text, which blocks NoSQL injection objects.
+16. **Neutral registration responses:** registering with an email or phone that
+    already exists returns exactly the same status and body as a new
+    registration, and creates no account. The password is always hashed first,
+    so both paths take similar time (not yet measured). The real owner of a
+    duplicate email gets a notice by email once email sending exists.
+17. **Consent records:** each user stores termsAcceptedAt, privacyAcceptedAt and
+    policyVersion. The version is the placeholder "draft-0" until legal text
+    reviewed by a qualified Nigerian lawyer exists. It is not final legal text.
+18. **Phone numbers:** Nigerian local numbers (0 followed by 10 digits) are
+    converted to +234 form. Other numbers must start with + and a country code.
+    Format checking does not prove ownership. Ownership is verified by SMS later.
