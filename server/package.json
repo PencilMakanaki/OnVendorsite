@@ -4,12 +4,16 @@
   "private": true,
   "type": "module",
   "main": "src/server.js",
-    "scripts": {
+   "scripts": {
     "dev": "node --watch --env-file=../.env src/server.js",
-    "start": "node --env-file=../.env src/server.js"
+    "start": "node --env-file=../.env src/server.js",
+    "test": "vitest run"
   },
   "dependencies": {
     "express": "^5.3.0",
     "mongoose": "^9.12.3"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }

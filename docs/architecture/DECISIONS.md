@@ -35,3 +35,19 @@ Decisions are never changed silently. A change is added as a new entry.
 8. **Settings:** the server reads settings from environment variables, loaded
    from a git-ignored .env file using Node's --env-file option. Connection
    strings use 127.0.0.1, not localhost.
+cat >> docs/architecture/DECISIONS.md << 'EOF'
+
+## Approved 22 November 2026 (identity model)
+
+9. **One role per account:** each account has exactly one role (customer,
+   vendor, rider, agent, staff or admin). A person needing two roles uses two
+   accounts with different emails. Linked accounts would need a new decision.
+10. **Permissions:** staff and admin accounts hold a list of permission names.
+    The valid names live in one code file. A roles collection is deferred until
+    the Admin Dashboard needs reusable permission templates.
+11. **Phase 3 scope:** only the users model now. Sessions, login attempts,
+    verification codes and invitations are built in Phase 4 with the login logic.
+12. **Automated tests:** Vitest, run against a separate database named
+    onvendorsite_test on the port 27018 instance, so tests never touch
+    development data.
+EOF

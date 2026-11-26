@@ -1,0 +1,24 @@
+import { defineConfig } from 'vitest/config';
+import { fileURLToPath } from 'node:url';
+
+process.loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url)));
+
+const testUri = process.env.MONGODB_TEST_URI;
+
+if (!testUri || !testUri.includes('_test')) {
+  throw new Error(
+    'MONGODB_TEST_URI is missing or its database name does not contain "_test". ' +
+      'Refusing to run tests, to protect development data.'
+  );
+}
+
+export default defineConfig({
+  test: {
+    environment: 'node',
+    fileParallelism: false,
+    env: {
+      NODE_ENV: 'test',
+      MONGODB_URI: testUri,
+    },
+  },
+});

@@ -39,7 +39,7 @@ MongoDB is not installed yet (planned for Phase 3).
 ### Next
 Phase 3: MongoDB installation as a replica set, database connection and
 identity models.
-## Phase 3: MongoDB connection and identity models (in progress)
+## Phase 3: MongoDB connection and identity models (complete)
 
 ### Installed versions (as reported by the tools on 22 November 2026)
 
@@ -48,6 +48,7 @@ identity models.
 | MongoDB Server | 8.0.8 |
 | mongosh | 2.3.1 |
 | Mongoose | 9.12.3 |
+| Vitest | 5.1.2 |
 
 ### Done so far
 - OnVendorsite replica set rs0 running on port 27018. isWritablePrimary
@@ -60,6 +61,9 @@ identity models.
 - Server with database stopped failed to start with ECONNREFUSED and a clear
   message. Passed.
 - Transactions on the replica set: a completed transaction kept its data and a deliberately failed one rolled back (server/scripts/check-transactions.js). Passed.
+- User model tests (11 tests, Vitest, against the onvendorsite_test database): validation, unique email, unique phone, permission rules and password hash hiding. Passed.
 
 ### Not done yet
-- Identity models and automated tests.
+- Sessions, login attempts, verification codes, invitations (Phase 4).
+- Password hashing, MFA and any login logic (Phase 4).
+- Access control on the database (required before staging and production).
