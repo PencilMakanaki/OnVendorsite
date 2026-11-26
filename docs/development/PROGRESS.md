@@ -3,7 +3,7 @@
 ## Phase 1: Planning and architecture
 Completed. Architecture document approved 22 November 2026.
 
-## Phase 2: Project initialisation
+## Phase 2: Project initialisation (complete)
 
 ### Installed versions (as reported by the tools on 22 November 2026)
 
@@ -17,7 +17,7 @@ Completed. Architecture document approved 22 November 2026.
 | Vite | 8.3.8 |
 | @vitejs/plugin-react | 6.3.0 |
 
-MongoDB is not installed yet (planned for Phase 3).
+MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 
 ### Implemented
 - npm workspaces monorepo (client and server)
@@ -36,9 +36,6 @@ MongoDB is not installed yet (planned for Phase 3).
 ### Outstanding
 - Add automated tests (Phase 3 onwards).
 
-### Next
-Phase 3: MongoDB installation as a replica set, database connection and
-identity models.
 ## Phase 3: MongoDB connection and identity models (complete)
 
 ### Installed versions (as reported by the tools on 22 November 2026)
@@ -50,11 +47,12 @@ identity models.
 | Mongoose | 9.12.3 |
 | Vitest | 5.1.2 |
 
-### Done so far
+### Done
 - OnVendorsite replica set rs0 running on port 27018. isWritablePrimary
   returned true.
 - Server connects to the database before listening. The health route reports
   database connected or disconnected.
+- Permission list, role and status constants, and the User model.
 
 ### Tests performed and results
 - Health route with database running showed "database":"connected". Passed.
@@ -64,11 +62,17 @@ identity models.
 - User model tests (11 tests, Vitest, against the onvendorsite_test database): validation, unique email, unique phone, permission rules and password hash hiding. Passed.
 
 ### Not done yet
-- Sessions, login attempts, verification codes, invitations (Phase 4).
-- Password hashing, MFA and any login logic (Phase 4).
+- Sessions, login attempts, invitations (Phase 4).
 - Access control on the database (required before staging and production).
 
 ## Phase 4: Authentication and security (in progress)
+
+### Installed versions (as reported by npm on 26 November 2026)
+
+| Library | Version |
+|---|---|
+| Zod | 4.6.7 |
+| Supertest | 7.3.2 |
 
 ### Step 1: Password hashing
 - Argon2id via node:crypto with our own PHC-string wrapper
@@ -91,14 +95,12 @@ identity models.
   neutral duplicate handling, Nigerian phone normalisation, consent records
   (policyVersion draft-0, not final legal text), JSON error handler,
   10 KB body limit.
-- Installed: zod 4.6.7, supertest 7.3.2, vitest 5.1.2.
-- 46 automated tests passed across the project (20 new: 4 phone, 16
-  registration).
+- 46 automated tests passed across the project at this step (20 new: 4 phone,
+  16 registration).
 - Not verified: response-time equality between new and duplicate
   registrations (both paths hash the password, but timing was not measured).
-- Outstanding before launch: rate limiting, security headers and CORS, no email
-  is sent yet (the response message promises a code that does not exist until
-  step 3), phone ownership verification, legal text.
+- Outstanding before launch: rate limiting, security headers and CORS, phone
+  ownership verification, legal text.
 
 ### Step 3: Email verification
 - Verification codes (decision 19), email adapter with console and memory
@@ -115,8 +117,14 @@ identity models.
   verification, email deliverability setup (SPF, DKIM), legal text.
 - Test result (26 November 2026): 62 tests passed (16 new verification tests).
   A Mongoose deprecation warning for the "new" option was fixed by using
-  returnDocument: 'after'. The console email adapter has not yet been checked
-  by hand.
+  returnDocument: 'after'.
 - Manual check (26 November 2026): registration and resend printed verification
   emails through the console adapter. An older code was rejected, and the
   newest code activated the account. Passed.
+
+### Remaining in Phase 4 (not started)
+- Step 4: login, sessions and refresh tokens (design awaiting approval).
+- Step 5: progressive failed-login delay.
+- Role and permission middleware.
+- Rate limiting by IP, security headers and CORS.
+- MFA for admins, first-admin setup command and invitations.
