@@ -117,3 +117,6 @@ identity models.
   A Mongoose deprecation warning for the "new" option was fixed by using
   returnDocument: 'after'. The console email adapter has not yet been checked
   by hand.
+- Manual check (26 November 2026): registration and resend printed verification
+  emails through the console adapter. An older code was rejected, and the
+  newest code activated the account. Passed.
