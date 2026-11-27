@@ -177,3 +177,33 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
 35. **Accepted trade-off:** anyone who knows an email can lock that account for
     up to the maximum wait by failing deliberately. Password reset is the next
     step and must stay available during a lock, with its own separate limits.
+    
+## Approved 27 November 2026 (password reset)
+
+36. **Reset codes:** 8-digit codes from a cryptographically secure generator,
+    valid 15 minutes, 5 attempts per code (counted atomically), resend
+    cooldown 60 seconds, at most 5 codes per hour per account, only the newest
+    code works. Stored as HMAC-SHA256 with the server secret, the user id and the
+    purpose, in the same collection as verification codes with the purpose
+    password_reset. Eight digits instead of six because a reset code unlocks an
+    account.
+37. **What a reset does:** sets the new password, revokes every session of the
+    account on every portal (reason password_reset), clears any failed-login
+    lock, and emails the owner a "password changed" notice, all in one database
+    transaction apart from the email. It does not log the person in and never
+    disables or skips MFA once MFA exists.
+38. **Who can reset:** only accounts with status active. Suspended, deactivated
+    and unverified accounts get nothing. Reset is never a second way to
+    activate an account. All cases return the same neutral response.
+39. **Endpoints and limits:** POST /api/v1/auth/forgot-password and
+    /reset-password. Both work during a login lock, because they do not touch
+    the login counter. Per-IP starting limits (guesses, configurable):
+    forgot-password 10 per hour, reset-password 20 per 15 minutes. The new
+    password follows the registration rules. Reuse of the old password is not
+    blocked yet.
+40. **Known limits:** response time can still hint that an email has an account,
+    because only existing accounts trigger an email (fix with a background job
+    queue before launch). Email is the only recovery path, so a person who loses
+    their email cannot recover alone (support-assisted recovery belongs to the
+    Staff phase). Anyone controlling an inbox can reset that account, which is
+    why MFA matters for staff and admin accounts.

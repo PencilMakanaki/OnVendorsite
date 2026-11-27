@@ -3,6 +3,8 @@ export const DEFAULT_RATE_LIMITS = Object.freeze({
   register: Object.freeze({ windowSeconds: 60 * 60, max: 20 }),
   verifyEmail: Object.freeze({ windowSeconds: 15 * 60, max: 30 }),
   resendVerification: Object.freeze({ windowSeconds: 60 * 60, max: 10 }),
+  forgotPassword: Object.freeze({ windowSeconds: 60 * 60, max: 10 }),
+  resetPassword: Object.freeze({ windowSeconds: 15 * 60, max: 20 }),
 });
 
 const MAX_SETTING_NAMES = Object.freeze({
@@ -10,6 +12,8 @@ const MAX_SETTING_NAMES = Object.freeze({
   register: 'RATE_LIMIT_REGISTER_MAX',
   verifyEmail: 'RATE_LIMIT_VERIFY_EMAIL_MAX',
   resendVerification: 'RATE_LIMIT_RESEND_VERIFICATION_MAX',
+  forgotPassword: 'RATE_LIMIT_FORGOT_PASSWORD_MAX',
+  resetPassword: 'RATE_LIMIT_RESET_PASSWORD_MAX',
 });
 
 export function parseRateLimits(source) {

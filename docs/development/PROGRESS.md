@@ -171,3 +171,25 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 - Still open in Phase 4: password reset (must work during a lock), role and
   permission middleware, security headers and CORS, MFA, first-admin command,
   invitations.
+
+### Step 6: Password reset
+
+- Reset by emailed 8-digit code (decisions 36 to 40): POST
+  /api/v1/auth/forgot-password and /reset-password. Codes are keyed hashes in
+  the verificationcodes collection with purpose password_reset, valid 15
+  minutes, 5 attempts counted atomically, 60-second resend wait, 5 per hour.
+- A reset changes the password, revokes every session of the account, clears any
+  login lock and sends a "password changed" notice. It does not log the person
+  in. Only active accounts can reset.
+- New per-IP limits: forgot-password 10 per hour, reset-password 20 per 15
+  minutes (guesses, configurable).
+- Test result (27 November 2026): 144 tests passed in 11 files (19 new).
+- Manual check with curl on 27 November 2026 passed: the code email and the
+  "password changed" email appeared in the console, the new password logged in
+  (200) and the old one was refused (401).
+- Not verified: the all-or-nothing behaviour of the reset transaction under a
+  mid-way failure is not tested directly. Response time can still hint that an
+  email has an account (fix with a background job queue before launch). Email is
+  the only recovery path.
+- Still open in Phase 4: role and permission middleware, security headers and
+  CORS, MFA, first-admin command, invitations.

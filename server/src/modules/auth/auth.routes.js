@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { register, verifyEmail, resendVerification } from './auth.controller.js';
 import { login, refresh, logout, logoutAll, getSession } from './session.controller.js';
+import { forgotPassword, resetPasswordHandler } from './password-reset.controller.js';
 import { requirePortal } from '../../middleware/portal.js';
 import { requireAuth } from '../../middleware/require-auth.js';
 import { rateLimit } from '../../middleware/rate-limit.js';
@@ -25,6 +26,17 @@ export function createAuthRouter(rateLimits) {
     '/resend-verification',
     rateLimit({ action: 'resend-verification', ...rateLimits.resendVerification }),
     resendVerification
+  );
+
+  router.post(
+    '/forgot-password',
+    rateLimit({ action: 'forgot-password', ...rateLimits.forgotPassword }),
+    forgotPassword
+  );
+  router.post(
+    '/reset-password',
+    rateLimit({ action: 'reset-password', ...rateLimits.resetPassword }),
+    resetPasswordHandler
   );
 
   router.post(

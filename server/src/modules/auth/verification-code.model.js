@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export const CODE_PURPOSES = Object.freeze(['email_verification']);
+export const CODE_PURPOSES = Object.freeze(['email_verification', 'password_reset']);
 
 const verificationCodeSchema = new mongoose.Schema(
   {
