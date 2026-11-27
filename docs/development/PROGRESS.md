@@ -162,7 +162,7 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   expectation in my test (60 failures give 870 seconds, not the 900 cap), which
   was corrected. The test that sends ten guesses at once let exactly three be
   evaluated.
-- Manual check with curl against the development server: NOT YET PERFORMED.
+- Manual check with curl on 27 November 2026 passed: two wrong passwords returned 401 with no wait, the third returned 401 with Retry-After 15, the fourth returned 429, and after 16 seconds the right password returned 200.
 - Not verified: the IP limit numbers are guesses to be tuned. Behaviour behind
   a real proxy (TRUST_PROXY) is untested. Fixed windows allow up to twice the
   limit across a boundary. Failure records for random emails are bounded only by
