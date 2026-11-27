@@ -1,13 +1,16 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
-import { authRouter } from './modules/auth/auth.routes.js';
+import { env } from './config/env.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { notFoundHandler, errorHandler } from './middleware/error-handler.js';
 
-export function createApp() {
+export function createApp(options = {}) {
   const app = express();
 
   app.disable('x-powered-by');
+  if (env.trustProxy) app.set('trust proxy', env.trustProxy);
+
   app.use(express.json({ limit: '10kb' }));
   app.use(cookieParser());
 
@@ -25,7 +28,7 @@ export function createApp() {
     });
   });
 
-  app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/auth', createAuthRouter(options.rateLimits ?? env.rateLimits));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

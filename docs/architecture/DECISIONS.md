@@ -142,3 +142,38 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
 28. **Lifetimes (idle / absolute):** customer 14 days / 60 days; vendor, rider and
     agent 7 / 30 days; staff 1 / 7 days; admin 30 minutes / 12 hours. The access
     token lasts 15 minutes and never outlives the session.
+
+## Approved 27 November 2026 (failed-login delay and rate limits)
+
+29. **Delay schedule:** failures 1 and 2 have no wait. Failure 3 waits 15
+    seconds, and each further consecutive failure adds 15 seconds (failure 10
+    waits 120). The maximum wait is configurable (LOGIN_MAX_DELAY_SECONDS,
+    default 900). A successful login resets the counter. Failures are also
+    forgotten after 24 hours without a failed attempt.
+30. **Counting:** each attempt is counted in one atomic database step before
+    the password is checked, so a burst of parallel guesses cannot exceed the
+    lock. Attempts made while locked are refused without checking the password
+    and without extending the lock. The same login attempts are refused
+    identically for unknown and known emails.
+31. **One counter per account:** shared by all six portals and keyed by a keyed
+    hash of the email, never the email itself. A correct password on the wrong
+    portal counts as a failure. A correct password on an unverified customer
+    clears the counter. Unknown emails get counters too, bounded by IP limits
+    and automatic expiry.
+32. **IP rate limits:** fixed windows stored in MongoDB, with IP addresses
+    stored only as keyed hashes. Starting limits per IP (guesses to be tuned
+    with real traffic, configurable by environment): login 60 per 15 minutes,
+    registration 20 per hour, verify email 30 per 15 minutes, resend
+    verification 10 per hour. A fixed window allows up to twice the limit
+    across a window boundary. TRUST_PROXY (number of proxy hops) is required in
+    production, otherwise every user would share one IP.
+33. **Failed-login alert:** after 5 consecutive failures on a real account that
+    is not suspended, the owner receives an email, at most once an hour. It is
+    sent in the background so response time does not reveal the account. A full
+    audit trail waits for the audit module.
+34. **Responses:** a locked or rate-limited request gets 429 with a Retry-After
+    header and retryAfterSeconds in the body. The failure that triggers a lock
+    returns the generic 401 plus the wait time. There is no CAPTCHA.
+35. **Accepted trade-off:** anyone who knows an email can lock that account for
+    up to the maximum wait by failing deliberately. Password reset is the next
+    step and must stay available during a lock, with its own separate limits.

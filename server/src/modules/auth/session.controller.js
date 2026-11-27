@@ -1,6 +1,11 @@
 import { loginSchema } from './session.validators.js';
 import { loginUser } from './login.service.js';
 import { rotateSession, revokeByTokens, revokeAllForUser } from './session.service.js';
+import {
+  reserveLoginAttempt,
+  clearLoginThrottle,
+  sendFailedLoginAlertIfDue,
+} from './login-throttle.service.js';
 import { readTokens, setSessionCookies, clearSessionCookies } from './cookies.js';
 import { csrfTokenFor } from './tokens.js';
 import { toPublicUser } from '../users/user.presenter.js';
@@ -21,6 +26,20 @@ export async function login(req, res) {
   const data = validateBody(loginSchema, req.body, res);
   if (!data) return;
 
+  // Count this attempt first. A locked account is refused before any password work.
+  const gate = await reserveLoginAttempt(data.email);
+  if (!gate.allowed) {
+    res.set('Retry-After', String(gate.retryAfterSeconds));
+    return res.status(429).json({
+      success: false,
+      error: {
+        code: 'TOO_MANY_ATTEMPTS',
+        message: 'Too many failed attempts. Please wait before trying again.',
+        retryAfterSeconds: gate.retryAfterSeconds,
+      },
+    });
+  }
+
   const result = await loginUser({
     ...data,
     portal: req.portal,
@@ -28,13 +47,29 @@ export async function login(req, res) {
     ip: req.ip,
   });
 
+  if (result.ok || result.reason === 'email_not_verified') {
+    // The password was proven correct.
+    await clearLoginThrottle(data.email);
+  } else {
+    // Runs in the background so its time cannot reveal whether the account exists.
+    sendFailedLoginAlertIfDue({ email: data.email, failures: gate.failures }).catch((error) =>
+      console.error('Failed-login alert failed:', error.message)
+    );
+  }
+
   if (!result.ok) {
     if (result.reason === 'email_not_verified') {
       return res
         .status(403)
         .json(failure('EMAIL_NOT_VERIFIED', 'Please verify your email address before logging in.'));
     }
-    return res.status(401).json(failure('INVALID_CREDENTIALS', 'Email or password is incorrect.'));
+
+    const error = { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect.' };
+    if (gate.retryAfterSeconds > 0) {
+      error.retryAfterSeconds = gate.retryAfterSeconds;
+      res.set('Retry-After', String(gate.retryAfterSeconds));
+    }
+    return res.status(401).json({ success: false, error });
   }
 
   setSessionCookies(res, req.portal, result);

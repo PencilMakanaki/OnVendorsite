@@ -147,3 +147,27 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   Login response timing for unknown versus known emails has not been measured.
   req.ip is not yet correct behind a proxy (trust proxy setting needed at
   deployment). Cookie behaviour in real browsers has not been tested.
+### Step 5: Failed-login delay and rate limits
+- Per-account delay (decisions 29 to 31, 33 to 35): atomic counting before the
+  password check, 15-second steps from the third failure, capped by
+  LOGIN_MAX_DELAY_SECONDS, reset on success or after 24 hours, one counter for
+  all portals, keyed hash of the email, 429 with Retry-After, and a background
+  alert email after 5 failures.
+- Per-IP limits (decision 32) on login, register, verify-email and
+  resend-verification, stored in MongoDB with hashed addresses.
+- New settings: LOGIN_MAX_DELAY_SECONDS, TRUST_PROXY (required in production),
+  optional RATE_LIMIT_*_MAX.
+- Test result (27 November 2026): 125 tests passed in 10 files (25 new: 16
+  login throttle, 9 rate limit). A first run had one failure caused by a wrong
+  expectation in my test (60 failures give 870 seconds, not the 900 cap), which
+  was corrected. The test that sends ten guesses at once let exactly three be
+  evaluated.
+- Manual check with curl against the development server: NOT YET PERFORMED.
+- Not verified: the IP limit numbers are guesses to be tuned. Behaviour behind
+  a real proxy (TRUST_PROXY) is untested. Fixed windows allow up to twice the
+  limit across a boundary. Failure records for random emails are bounded only by
+  IP limits and automatic expiry. The alert email is not a full audit trail.
+  Response timing for known versus unknown emails at login is not measured.
+- Still open in Phase 4: password reset (must work during a lock), role and
+  permission middleware, security headers and CORS, MFA, first-admin command,
+  invitations.

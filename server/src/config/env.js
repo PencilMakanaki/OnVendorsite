@@ -1,6 +1,8 @@
 import { parsePortalOrigins } from './portals.js';
+import { parseRateLimits } from './rate-limits.js';
 
 const DEFAULT_PORT = 4000;
+const DEFAULT_LOGIN_MAX_DELAY_SECONDS = 900;
 
 function readPort() {
   const raw = process.env.PORT;
@@ -44,6 +46,37 @@ function readEmailProvider(nodeEnv) {
   return provider;
 }
 
+function readLoginMaxDelay() {
+  const raw = process.env.LOGIN_MAX_DELAY_SECONDS;
+  if (raw === undefined || raw === '') return DEFAULT_LOGIN_MAX_DELAY_SECONDS;
+
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 15 || value > 86400) {
+    throw new Error('LOGIN_MAX_DELAY_SECONDS must be a whole number from 15 to 86400.');
+  }
+  return value;
+}
+
+// How many proxies sit between the internet and this server. Zero means none.
+function readTrustProxy(nodeEnv) {
+  const raw = process.env.TRUST_PROXY;
+  if (raw === undefined || raw === '') {
+    if (nodeEnv === 'production') {
+      throw new Error(
+        'Missing required setting TRUST_PROXY (number of proxies in front of the server). ' +
+          'Without it every user would look like the same IP address.'
+      );
+    }
+    return 0;
+  }
+
+  const hops = Number(raw);
+  if (!Number.isInteger(hops) || hops < 1 || hops > 10) {
+    throw new Error('TRUST_PROXY must be a whole number from 1 to 10.');
+  }
+  return hops;
+}
+
 const nodeEnv = process.env.NODE_ENV || 'development';
 
 export const env = {
@@ -54,4 +87,7 @@ export const env = {
   emailProvider: readEmailProvider(nodeEnv),
   portalOrigins: parsePortalOrigins(process.env, nodeEnv),
   cookieSecure: nodeEnv === 'production',
+  loginMaxDelaySeconds: readLoginMaxDelay(),
+  trustProxy: readTrustProxy(nodeEnv),
+  rateLimits: parseRateLimits(process.env),
 };

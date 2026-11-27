@@ -3,21 +3,40 @@ import { register, verifyEmail, resendVerification } from './auth.controller.js'
 import { login, refresh, logout, logoutAll, getSession } from './session.controller.js';
 import { requirePortal } from '../../middleware/portal.js';
 import { requireAuth } from '../../middleware/require-auth.js';
+import { rateLimit } from '../../middleware/rate-limit.js';
 
-export const authRouter = Router();
+// The limits are passed in so tests can use small ones.
+export function createAuthRouter(rateLimits) {
+  const router = Router();
 
-// Responses here can contain account data and must never be cached.
-authRouter.use((req, res, next) => {
-  res.set('Cache-Control', 'no-store');
-  next();
-});
+  // Responses here can contain account data and must never be cached.
+  router.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
 
-authRouter.post('/register', register);
-authRouter.post('/verify-email', verifyEmail);
-authRouter.post('/resend-verification', resendVerification);
+  router.post('/register', rateLimit({ action: 'register', ...rateLimits.register }), register);
+  router.post(
+    '/verify-email',
+    rateLimit({ action: 'verify-email', ...rateLimits.verifyEmail }),
+    verifyEmail
+  );
+  router.post(
+    '/resend-verification',
+    rateLimit({ action: 'resend-verification', ...rateLimits.resendVerification }),
+    resendVerification
+  );
 
-authRouter.post('/login', requirePortal, login);
-authRouter.post('/refresh', requirePortal, refresh);
-authRouter.post('/logout', requirePortal, logout);
-authRouter.get('/session', requirePortal, requireAuth, getSession);
-authRouter.post('/logout-all', requirePortal, requireAuth, logoutAll);
+  router.post(
+    '/login',
+    rateLimit({ action: 'login', ...rateLimits.login }),
+    requirePortal,
+    login
+  );
+  router.post('/refresh', requirePortal, refresh);
+  router.post('/logout', requirePortal, logout);
+  router.get('/session', requirePortal, requireAuth, getSession);
+  router.post('/logout-all', requirePortal, requireAuth, logoutAll);
+
+  return router;
+}

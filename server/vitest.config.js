@@ -23,6 +23,10 @@ export default defineConfig({
       MONGODB_URI: testUri,
       CODE_HMAC_SECRET: 'test-only-secret-never-used-outside-automated-tests-0123456789',
       EMAIL_PROVIDER: 'memory',
+      RATE_LIMIT_LOGIN_MAX: '100000',
+      RATE_LIMIT_REGISTER_MAX: '100000',
+      RATE_LIMIT_VERIFY_EMAIL_MAX: '100000',
+      RATE_LIMIT_RESEND_VERIFICATION_MAX: '100000',
     },
   },
 });
