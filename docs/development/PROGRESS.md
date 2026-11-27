@@ -139,7 +139,7 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   sessions). A first run had 18 failures caused by a mistake in the test file
   (database hooks scoped to one block), which was fixed.
 - Manual check: login, session lookup and logout with curl against the
-  development server. Login and session lookup returned 200 with HttpOnly cookies. After logout, the old access token returned 401 (confirmed 27 November 2026).
+  development server. Login and session lookup returned 200 with HttpOnly cookies. The first by-hand logout check on 27 November 2026 was invalid (placeholder and expired token). A controlled re-run the same day passed: session 200 before logout, 401 after, and the database showed revokedReason logout. One earlier session from that morning stayed unrevoked for an unexplained reason (the logout request may not have sent its cookies) and was revoked by hand.
 - Known gaps: NO failed-login delay or rate limiting yet (Step 5), so login
   must not be used for real accounts. NO MFA yet, so no admin or staff accounts
   may be created. No CORS headers or security headers yet. Cookies are Secure
