@@ -14,7 +14,7 @@ function nameField(label) {
     .regex(NAME_PATTERN, `${label} contains characters that are not allowed.`);
 }
 
-const emailField = z
+export const emailField = z
   .string({ message: 'Email is required.' })
   .trim()
   .toLowerCase()

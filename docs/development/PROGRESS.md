@@ -128,3 +128,22 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 - Role and permission middleware.
 - Rate limiting by IP, security headers and CORS.
 - MFA for admins, first-admin setup command and invitations.
+### Step 4: Login and sessions
+- Database-backed sessions with hashed opaque tokens (decisions 22 to 28),
+  portal-specific HttpOnly cookies, refresh rotation with reuse detection,
+  Origin allowlist and derived CSRF tokens, portal-to-role binding.
+- Endpoints: POST /api/v1/auth/login, /refresh, /logout, /logout-all and
+  GET /api/v1/auth/session.
+- New library: cookie-parser 1.4.7 (as reported by npm on 27 November 2026).
+- Test result: 100 tests passed (38 new: 9 portal settings, 4 tokens, 25
+  sessions). A first run had 18 failures caused by a mistake in the test file
+  (database hooks scoped to one block), which was fixed.
+- Manual check: login, session lookup and logout with curl against the
+  development server. Result to be confirmed by the project owner.
+- Known gaps: NO failed-login delay or rate limiting yet (Step 5), so login
+  must not be used for real accounts. NO MFA yet, so no admin or staff accounts
+  may be created. No CORS headers or security headers yet. Cookies are Secure
+  only in production, because development uses http, and this is untested.
+  Login response timing for unknown versus known emails has not been measured.
+  req.ip is not yet correct behind a proxy (trust proxy setting needed at
+  deployment). Cookie behaviour in real browsers has not been tested.

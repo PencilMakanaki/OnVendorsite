@@ -101,3 +101,44 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     Phone verification is added when an SMS provider is chosen. The
     verification endpoints only work for customer accounts, so other roles
     can never skip their approval process.
+
+## Approved 26 November 2026 (login and sessions)
+
+22. **Session tokens:** opaque random 256-bit tokens, stored only as SHA-256
+    hashes, with no JWTs. Every request checks the session and the user's
+    current status and role, so suspension, role changes and revocation take
+    effect on the very next request.
+23. **Cookies and rotation:** a 15-minute access token and a refresh token, each
+    in its own HttpOnly, host-only, SameSite=Lax cookie (Secure in production).
+    Cookie names include the portal so portals do not overwrite each other. The
+    access cookie path is /api/v1 and the refresh cookie path is /api/v1/auth.
+    Every refresh rotates both tokens.
+24. **Reuse detection:** the last 10 retired refresh tokens are remembered. Reuse
+    of a retired token revokes the whole session, except the most recent retired
+    token within 10 seconds, which gets a 409 retry answer and revokes nothing
+    (two tabs refreshing at once). Tokens older than 10 retirements are rejected
+    without revoking. A stolen token used inside the 10-second window is not
+    detected. This is an accepted trade-off.
+25. **CSRF and Origin:** every login, refresh, logout and authenticated request
+    needs an allowed Origin header. State-changing authenticated requests also
+    need X-CSRF-Token. The token is derived from the session id using HMAC with
+    the server secret and is not stored, and it is returned at login and by
+    GET /auth/session. Login, refresh and logout rely on the Origin allowlist
+    only, so an expired access token cannot lock a reloaded page out.
+26. **Portal binding:** each session records its portal, and each portal serves
+    one role (storefront customer, vendor vendor, admin admin, staff staff,
+    agent agent, rider rider). The portal comes from the Origin header. In
+    development all portals share http://localhost:5173, so the client names the
+    portal in an X-Portal header. Production refuses an origin shared by two
+    portals. The server-side role check on every request remains the real
+    boundary.
+27. **Login behaviour:** unknown email, wrong password, wrong portal and inactive
+    account all return the same generic 401. A dummy hash is verified for
+    unknown emails so timing does not reveal them. A correct password on an
+    unverified customer account is told to verify. Old password hashes are
+    upgraded at login. Logout and logout-all exist. Login must not be used for
+    real accounts until the failed-login delay (Step 5) exists, and no admin or
+    staff accounts may be created until MFA exists.
+28. **Lifetimes (idle / absolute):** customer 14 days / 60 days; vendor, rider and
+    agent 7 / 30 days; staff 1 / 7 days; admin 30 minutes / 12 hours. The access
+    token lasts 15 minutes and never outlives the session.

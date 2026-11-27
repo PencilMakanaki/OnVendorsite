@@ -1,3 +1,5 @@
+import { parsePortalOrigins } from './portals.js';
+
 const DEFAULT_PORT = 4000;
 
 function readPort() {
@@ -50,4 +52,6 @@ export const env = {
   mongodbUri: requireSetting('MONGODB_URI'),
   codeHmacSecret: readCodeSecret(),
   emailProvider: readEmailProvider(nodeEnv),
+  portalOrigins: parsePortalOrigins(process.env, nodeEnv),
+  cookieSecure: nodeEnv === 'production',
 };
