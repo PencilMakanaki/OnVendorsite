@@ -193,3 +193,22 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   the only recovery path.
 - Still open in Phase 4: role and permission middleware, security headers and
   CORS, MFA, first-admin command, invitations.
+
+### Step 7: Permission checks, security headers and CORS
+
+- requireRole and requirePermission middleware (decision 41), helmet security
+  headers for a JSON API (decision 42), and CORS with an explicit allowlist of
+  the six portal origins (decision 43). HTTPS redirects and the real trust
+  proxy behaviour are deferred to deployment (decision 44).
+- New libraries: helmet 8.3.0 and cors 2.8.6 (as reported by npm on 28
+  November 2026).
+- Test result (28 November 2026): 165 tests passed in 13 files (21 new: 11
+  permission checks, 10 headers and CORS).
+- Manual check with curl on 28 November 2026 passed: the hardened headers
+  appeared with no HSTS line, a portal origin received credentialed CORS
+  headers, and a made-up origin received none.
+- Not verified: HSTS in a real production setup (only tested in a test app), and
+  behaviour in a real browser, because no portal calls the API yet. The
+  permission checks are not used by any real route yet, so they are tested only
+  with a small test-only app.
+- Still open in Phase 4: MFA, first-admin command, invitations.

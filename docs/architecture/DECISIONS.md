@@ -207,3 +207,27 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     their email cannot recover alone (support-assisted recovery belongs to the
     Staff phase). Anyone controlling an inbox can reset that account, which is
     why MFA matters for staff and admin accounts.
+
+## Approved 28 November 2026 (permission checks, security headers, CORS)
+
+41. **Permission checks:** requireRole and requirePermission middleware run
+    after requireAuth. Permissions are checked against the user's stored
+    permissions list, with no automatic bypass for admins. Admins receive the
+    full list when created, so a permission can still be removed from one
+    person. A failed check returns the same generic 403 FORBIDDEN and never says
+    which role or permission was missing. Ownership checks stay inside each
+    module because they depend on the data.
+42. **Security headers:** the helmet package, configured for a JSON-only API:
+    Content-Security-Policy default-src none with frame-ancestors none,
+    nosniff, no referrer, Cross-Origin-Resource-Policy same-site, and HSTS
+    only in production. The Content-Security-Policy for the React portals
+    belongs to Phase 17.
+43. **CORS:** the cors package with an explicit allowlist built from the six
+    portal origins. Credentials are allowed. Methods are GET and POST. Allowed
+    headers are Content-Type, X-CSRF-Token and X-Portal, and Retry-After is
+    exposed so portals can show the lock countdown. There is no wildcard, and a
+    disallowed origin gets no CORS headers. CORS is a browser convenience, not
+    the security boundary. The Origin allowlist, CSRF token and role checks
+    remain the real protection.
+44. **Deferred to deployment:** HTTPS redirects and the real trust proxy
+    behaviour.    

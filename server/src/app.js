@@ -3,6 +3,8 @@ import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
 import { env } from './config/env.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { securityHeaders } from './middleware/security-headers.js';
+import { createCors } from './middleware/cors.js';
 import { notFoundHandler, errorHandler } from './middleware/error-handler.js';
 
 export function createApp(options = {}) {
@@ -11,6 +13,10 @@ export function createApp(options = {}) {
   app.disable('x-powered-by');
   if (env.trustProxy) app.set('trust proxy', env.trustProxy);
 
+  app.use(securityHeaders(env.nodeEnv));
+  // CORS answers browser preflight requests itself, before any session check
+  // or rate limit.
+  app.use(createCors(env.portalOrigins));
   app.use(express.json({ limit: '10kb' }));
   app.use(cookieParser());
 
