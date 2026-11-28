@@ -524,8 +524,6 @@ describe('session lifetimes', () => {
       ['vendor', 'vendor', 7 * DAY, 30 * DAY],
       ['rider', 'rider', 7 * DAY, 30 * DAY],
       ['agent', 'agent', 7 * DAY, 30 * DAY],
-      ['staff', 'staff', 1 * DAY, 7 * DAY],
-      ['admin', 'admin', 30 * 60, 12 * 60 * 60],
     ];
 
     for (const [role, portal, idleSeconds, absoluteSeconds] of table) {

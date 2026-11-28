@@ -6,6 +6,8 @@ import {
   REFRESH_GRACE_SECONDS,
   MAX_RETIRED_TOKENS,
   SESSION_LIFETIMES,
+  PENDING_MFA_MINUTES,
+  MFA_SESSION_ATTEMPTS,
 } from './session.config.js';
 import { PORTAL_ROLE } from '../../config/portals.js';
 
@@ -37,9 +39,22 @@ function mayUsePortal(user, portal) {
   return Boolean(user) && user.status === 'active' && user.role === PORTAL_ROLE[portal];
 }
 
-export async function createSession({ user, portal, userAgent, ip }) {
+// mfaStage 'pending' makes a half-open session: it expires after a few minutes,
+// cannot be refreshed, and only works where a route explicitly allows it (decision 46).
+export async function createSession({ user, portal, userAgent, ip, mfaStage = 'complete' }) {
   const now = new Date();
   const absoluteExpiresAt = new Date(now.getTime() + SESSION_LIFETIMES[user.role].absoluteSeconds * 1000);
+  const pending = mfaStage === 'pending';
+  const mfaDeadline = pending
+    ? earlier(new Date(now.getTime() + PENDING_MFA_MINUTES * 60 * 1000), absoluteExpiresAt)
+    : undefined;
+
+  const dates = expiryDates(user.role, now, absoluteExpiresAt);
+  if (pending) {
+    dates.accessExpiresAt = earlier(dates.accessExpiresAt, mfaDeadline);
+    dates.idleExpiresAt = earlier(dates.idleExpiresAt, mfaDeadline);
+  }
+
   const accessToken = generateToken();
   const refreshToken = generateToken();
 
@@ -48,8 +63,10 @@ export async function createSession({ user, portal, userAgent, ip }) {
     portal,
     accessTokenHash: hashToken(accessToken),
     refreshTokenHash: hashToken(refreshToken),
-    ...expiryDates(user.role, now, absoluteExpiresAt),
+    ...dates,
     absoluteExpiresAt,
+    mfaStage,
+    ...(pending ? { mfaDeadline } : {}),
     lastUsedAt: now,
     userAgent: clip(userAgent, 300),
     ip: clip(ip, 64),
@@ -59,13 +76,18 @@ export async function createSession({ user, portal, userAgent, ip }) {
 }
 
 // Returns { user, session } or null. Never says why it failed.
-export async function authenticateAccess(accessToken, portal) {
+// A pending session is only accepted where allowPending is true.
+export async function authenticateAccess(accessToken, portal, { allowPending = false } = {}) {
   if (!usableToken(accessToken)) return null;
 
   const now = new Date();
   const session = await Session.findOne({ accessTokenHash: hashToken(accessToken) });
   if (!session || session.revokedAt || session.portal !== portal) return null;
   if (session.accessExpiresAt <= now || session.absoluteExpiresAt <= now) return null;
+
+  if (session.mfaStage === 'pending') {
+    if (!allowPending || !session.mfaDeadline || session.mfaDeadline <= now) return null;
+  }
 
   const user = await User.findById(session.userId);
   if (!mayUsePortal(user, portal)) return null;
@@ -85,6 +107,7 @@ export async function rotateSession(refreshToken, portal) {
     if (
       current.revokedAt ||
       current.portal !== portal ||
+      current.mfaStage === 'pending' ||
       current.idleExpiresAt <= now ||
       current.absoluteExpiresAt <= now
     ) {
@@ -139,6 +162,58 @@ export async function rotateSession(refreshToken, portal) {
   return { status: 'invalid' };
 }
 
+// Turns a pending session into a complete one. Both tokens are replaced, so the
+// pending tokens stop working, and the full lifetimes for the role apply.
+// Returns { session, accessToken, refreshToken }, or null if the session is not
+// pending, has expired or was revoked.
+export async function completeSessionMfa(session, user) {
+  const now = new Date();
+  const accessToken = generateToken();
+  const refreshToken = generateToken();
+
+  const updated = await Session.findOneAndUpdate(
+    {
+      _id: session._id,
+      mfaStage: 'pending',
+      revokedAt: null,
+      mfaDeadline: { $gt: now },
+      absoluteExpiresAt: { $gt: now },
+    },
+    {
+      $set: {
+        mfaStage: 'complete',
+        accessTokenHash: hashToken(accessToken),
+        refreshTokenHash: hashToken(refreshToken),
+        lastUsedAt: now,
+        ...expiryDates(user.role, now, session.absoluteExpiresAt),
+      },
+      $unset: { mfaDeadline: '' },
+    },
+    { returnDocument: 'after' }
+  );
+  if (!updated) return null;
+
+  await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: now } });
+  return { session: updated, accessToken, refreshToken };
+}
+
+// Counts one wrong-or-right code attempt on a pending session, in one atomic
+// step. Returns the updated session, or null once the limit or the deadline
+// has been reached.
+export async function consumeMfaSessionAttempt(sessionId, now = new Date()) {
+  return Session.findOneAndUpdate(
+    {
+      _id: sessionId,
+      mfaStage: 'pending',
+      revokedAt: null,
+      mfaDeadline: { $gt: now },
+      mfaAttempts: { $lt: MFA_SESSION_ATTEMPTS },
+    },
+    { $inc: { mfaAttempts: 1 } },
+    { returnDocument: 'after' }
+  );
+}
+
 export async function revokeByTokens({ accessToken, refreshToken }) {
   const conditions = [];
   if (usableToken(accessToken)) conditions.push({ accessTokenHash: hashToken(accessToken) });
@@ -155,6 +230,23 @@ export async function revokeByTokens({ accessToken, refreshToken }) {
 export async function revokeAllForUser(userId, reason) {
   const result = await Session.updateMany(
     { userId, revokedAt: null },
+    { $set: { revokedAt: new Date(), revokedReason: reason } }
+  );
+  return result.modifiedCount;
+}
+
+// Revokes every live session of a user except one. Returns how many were revoked.
+export async function revokeOtherSessions(userId, exceptSessionId, reason) {
+  const result = await Session.updateMany(
+    { userId, _id: { $ne: exceptSessionId }, revokedAt: null },
+    { $set: { revokedAt: new Date(), revokedReason: reason } }
+  );
+  return result.modifiedCount;
+}
+
+export async function revokeSessionById(sessionId, reason) {
+  const result = await Session.updateOne(
+    { _id: sessionId, revokedAt: null },
     { $set: { revokedAt: new Date(), revokedReason: reason } }
   );
   return result.modifiedCount;

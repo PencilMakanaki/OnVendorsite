@@ -14,3 +14,6 @@ export const SESSION_LIFETIMES = Object.freeze({
   staff: { idleSeconds: 1 * DAY, absoluteSeconds: 7 * DAY },
   admin: { idleSeconds: 30 * 60, absoluteSeconds: 12 * 60 * 60 },
 });
+// A pending session must finish MFA within this time, and gets this many wrong codes.
+export const PENDING_MFA_MINUTES = 10;
+export const MFA_SESSION_ATTEMPTS = 5;

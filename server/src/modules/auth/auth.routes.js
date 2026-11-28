@@ -3,7 +3,7 @@ import { register, verifyEmail, resendVerification } from './auth.controller.js'
 import { login, refresh, logout, logoutAll, getSession } from './session.controller.js';
 import { forgotPassword, resetPasswordHandler } from './password-reset.controller.js';
 import { requirePortal } from '../../middleware/portal.js';
-import { requireAuth } from '../../middleware/require-auth.js';
+import { requireAuth, requireAuthOrPending } from '../../middleware/require-auth.js';
 import { rateLimit } from '../../middleware/rate-limit.js';
 
 // The limits are passed in so tests can use small ones.
@@ -47,7 +47,7 @@ export function createAuthRouter(rateLimits) {
   );
   router.post('/refresh', requirePortal, refresh);
   router.post('/logout', requirePortal, logout);
-  router.get('/session', requirePortal, requireAuth, getSession);
+  router.get('/session', requirePortal, requireAuthOrPending, getSession);
   router.post('/logout-all', requirePortal, requireAuth, logoutAll);
 
   return router;

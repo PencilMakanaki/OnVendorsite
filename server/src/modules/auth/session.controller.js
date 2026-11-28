@@ -9,17 +9,25 @@ import {
 import { readTokens, setSessionCookies, clearSessionCookies } from './cookies.js';
 import { csrfTokenFor } from './tokens.js';
 import { toPublicUser } from '../users/user.presenter.js';
+import { ROLES_REQUIRING_MFA } from '../users/user.constants.js';
 import { validateBody } from '../../utils/validate.js';
 import { failure } from '../../utils/api-response.js';
 
-function sessionData({ user, session }) {
-  return {
+export function sessionData({ user, session }) {
+  const data = {
     user: toPublicUser(user),
     portal: session.portal,
     csrfToken: csrfTokenFor(String(session._id)),
     accessExpiresAt: session.accessExpiresAt,
     absoluteExpiresAt: session.absoluteExpiresAt,
+    mfa: {
+      stage: session.mfaStage,
+      enrolled: Boolean(user.mfaEnabled),
+      required: ROLES_REQUIRING_MFA.includes(user.role),
+    },
   };
+  if (session.mfaStage === 'pending') data.mfa.deadline = session.mfaDeadline;
+  return data;
 }
 
 export async function login(req, res) {

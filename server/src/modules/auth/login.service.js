@@ -1,4 +1,5 @@
 import { User } from '../users/user.model.js';
+import { ROLES_REQUIRING_MFA } from '../users/user.constants.js';
 import { hashPassword, verifyPassword, needsRehash } from './password.service.js';
 import { createSession } from './session.service.js';
 import { PORTAL_ROLE } from '../../config/portals.js';
@@ -35,8 +36,19 @@ export async function loginUser({ email, password, portal, userAgent, ip }) {
     }
   }
 
-  await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } });
+  // Accounts that use or require MFA get a half-open session. The last-login time
+  // is recorded only once MFA is complete.
+  const needsMfa = Boolean(user.mfaEnabled) || ROLES_REQUIRING_MFA.includes(user.role);
+  if (!needsMfa) {
+    await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } });
+  }
 
-  const created = await createSession({ user, portal, userAgent, ip });
+  const created = await createSession({
+    user,
+    portal,
+    userAgent,
+    ip,
+    mfaStage: needsMfa ? 'pending' : 'complete',
+  });
   return { ok: true, user, ...created };
 }
