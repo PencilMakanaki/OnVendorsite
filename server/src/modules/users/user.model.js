@@ -39,6 +39,14 @@ const userSchema = new mongoose.Schema(
     privacyAcceptedAt: Date,
     policyVersion: String,
     lastRegistrationNoticeAt: Date,
+
+    // MFA (decisions 45 to 52). The secret fields are hidden unless asked for.
+    mfaEnabled: { type: Boolean, default: false },
+    mfaEnabledAt: Date,
+    mfaSecretEnc: { type: String, select: false },
+    mfaPendingSecretEnc: { type: String, select: false },
+    mfaLastTimeStep: { type: Number, select: false },
+    mfaRecoveryCodeHashes: { type: [String], select: false },
   },
   { timestamps: true }
 );
@@ -50,6 +58,10 @@ userSchema.path('permissions').validate(function (value) {
 userSchema.set('toJSON', {
   transform(doc, ret) {
     delete ret.passwordHash;
+    delete ret.mfaSecretEnc;
+    delete ret.mfaPendingSecretEnc;
+    delete ret.mfaLastTimeStep;
+    delete ret.mfaRecoveryCodeHashes;
     delete ret.__v;
     return ret;
   },

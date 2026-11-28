@@ -11,8 +11,19 @@ import {
 } from './login-throttle.config.js';
 import { sendFailedLoginAlertEmail } from '../notifications/notifications.service.js';
 
+// Each kind of counter has its own namespace, so they never share a record.
+function keyFor(namespace, id) {
+  return createHmac('sha256', env.codeHmacSecret).update(`${namespace}:${id}`).digest('hex');
+}
+
+// Counts failed logins for one email. The email is never stored, only a keyed hash.
 export function throttleKey(email) {
-  return createHmac('sha256', env.codeHmacSecret).update(`login-throttle:${email}`).digest('hex');
+  return keyFor('login-throttle', email);
+}
+
+// Counts failed MFA codes for one account (decision 48).
+export function mfaThrottleKey(userId) {
+  return keyFor('mfa-throttle', String(userId));
 }
 
 // The wait, in seconds, after this many consecutive failures.
@@ -26,10 +37,9 @@ function secondsUntil(date, now) {
   return Math.ceil((date.getTime() - now.getTime()) / 1000);
 }
 
-// Counts this attempt BEFORE the password is checked, in one atomic database step.
+// Counts this attempt BEFORE anything is checked, in one atomic database step.
 // Returns { allowed: true, failures, retryAfterSeconds } or { allowed: false, retryAfterSeconds }.
-export async function reserveLoginAttempt(email, now = new Date()) {
-  const key = throttleKey(email);
+async function reserveAttempt(key, now) {
   const idleCutoff = new Date(now.getTime() - FAILURE_MEMORY_MS);
   const maxSeconds = env.loginMaxDelaySeconds;
 
@@ -88,7 +98,7 @@ export async function reserveLoginAttempt(email, now = new Date()) {
 
   for (let tries = 0; tries < 3; tries += 1) {
     try {
-      // The filter only matches an account that is not locked. If it is locked,
+      // The filter only matches a counter that is not locked. If it is locked,
       // the upsert tries to insert a second record and the database refuses.
       const doc = await LoginThrottle.collection.findOneAndUpdate(
         { key, $or: [{ lockedUntil: null }, { lockedUntil: { $lte: now } }] },
@@ -113,8 +123,20 @@ export async function reserveLoginAttempt(email, now = new Date()) {
   return { allowed: false, retryAfterSeconds: 1 };
 }
 
+export function reserveLoginAttempt(email, now = new Date()) {
+  return reserveAttempt(throttleKey(email), now);
+}
+
+export function reserveMfaAttempt(userId, now = new Date()) {
+  return reserveAttempt(mfaThrottleKey(userId), now);
+}
+
 export async function clearLoginThrottle(email) {
   await LoginThrottle.deleteOne({ key: throttleKey(email) });
+}
+
+export async function clearMfaThrottle(userId) {
+  await LoginThrottle.deleteOne({ key: mfaThrottleKey(userId) });
 }
 
 // Warns the real owner after repeated failures, at most once an hour.

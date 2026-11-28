@@ -19,6 +19,13 @@ const sessionSchema = new mongoose.Schema(
     retiredRefreshTokens: { type: [retiredTokenSchema], default: [] },
     idleExpiresAt: { type: Date, required: true },
     absoluteExpiresAt: { type: Date, required: true },
+
+    // MFA stage (decision 46). A pending session works only on the MFA endpoints
+    // and must be completed before mfaDeadline.
+    mfaStage: { type: String, enum: ['complete', 'pending'], default: 'complete' },
+    mfaDeadline: Date,
+    mfaAttempts: { type: Number, default: 0, min: 0 },
+
     revokedAt: Date,
     revokedReason: String,
     lastUsedAt: Date,

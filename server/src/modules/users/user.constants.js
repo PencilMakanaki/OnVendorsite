@@ -16,3 +16,6 @@ export const USER_STATUSES = Object.freeze([
 
 // Only these roles may hold a permissions list.
 export const ROLES_WITH_PERMISSIONS = Object.freeze(['staff', 'admin']);
+
+// These roles cannot use the system without MFA (decision 45).
+export const ROLES_REQUIRING_MFA = Object.freeze(['admin', 'staff']);

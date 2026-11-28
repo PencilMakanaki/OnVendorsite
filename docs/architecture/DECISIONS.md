@@ -230,4 +230,37 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     the security boundary. The Origin allowlist, CSRF token and role checks
     remain the real protection.
 44. **Deferred to deployment:** HTTPS redirects and the real trust proxy
-    behaviour.    
+    behaviour. 
+
+## Approved 28 November 2026 (MFA with authenticator apps)
+
+45. **Library and roles:** otplib v13 for TOTP, with its exports checked against
+    the installed package. MFA is mandatory for admin and staff and optional
+    for customers, vendors, riders and agents. Agents may become mandatory
+    later.
+46. **Half-open sessions:** after the password is correct, an account that needs
+    MFA gets a session marked mfa_pending. It works only on the MFA endpoints,
+    expires 10 minutes after creation, and normal routes refuse it. Admin and
+    staff without MFA get the same session limited to enrollment. Existing
+    cookies, rotation, CSRF and portal checks are reused.
+47. **Secrets at rest:** the TOTP secret is encrypted with AES-256-GCM using a
+    separate key, MFA_ENCRYPTION_KEY (32 random bytes), never the same as
+    CODE_HMAC_SECRET. Managed key storage and rotation are deployment tasks.
+48. **Guessing limits:** a per-account failure counter reuses the login delay
+    schedule under a separate namespace, reset on success. A pending session
+    dies after 5 wrong codes. An accepted time step is stored so a code cannot
+    be used twice. Tolerance is one step either side (30 seconds).
+49. **Recovery codes:** ten single-use codes shown once at enrollment, stored as
+    hashes. Using one logs the person in and emails the owner a notice.
+    Regeneration needs the password and a current code.
+50. **Turning off and lost devices:** optional users can disable MFA with their
+    password and a current code. Admin and staff cannot disable their own MFA.
+    A lost device with no recovery codes is reset by a server-side command (built
+    with the first-admin command). A reset permission can come with the Admin
+    phase.
+51. **Endpoints and accessibility:** POST /api/v1/auth/mfa/setup, enable, verify,
+    recovery, disable and regenerate-recovery-codes. Setup returns the
+    otpauth link and the secret as plain text, so blind users can type it
+    into an authenticator app. The server draws no QR image.
+52. **Hard rule:** no admin or staff account may be created until MFA works and
+    is tested. The first-admin command and invitations wait for Step 9.       
