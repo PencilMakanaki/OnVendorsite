@@ -212,3 +212,30 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   permission checks are not used by any real route yet, so they are tested only
   with a small test-only app.
 - Still open in Phase 4: MFA, first-admin command, invitations.
+
+### Step 8: MFA with authenticator apps
+
+- TOTP with otplib 13.6.0 (decision 45), half-open sessions for MFA accounts
+  (46), secrets encrypted with AES-256-GCM using MFA_ENCRYPTION_KEY (47),
+  per-account failure counter, session attempt limit and replay protection
+  (48, 54), recovery codes (49, 53), turning off and lost devices (50) and the
+  six endpoints under /api/v1/auth/mfa/ (51). MFA is mandatory for staff and
+  admin and optional for other roles. Setup returns the secret as plain text
+  as well as an otpauth link, for blind users (51).
+- New setting: MFA_ENCRYPTION_KEY (32 random bytes, base64). New per-IP limit
+  for the MFA routes: 30 per 15 minutes (a guess, configurable).
+- Test result (29 November 2026): 223 tests passed in 18 files (31 new MFA
+  endpoint tests, 12 pending-session tests, 5 field tests, 4 counter tests, 6
+  encryption tests). One early failure was a wrong expectation in my test and
+  was replaced by a stricter check of the raw database record.
+- Manual check with Google Authenticator on 29 November 2026 passed: the app
+  accepted the secret entered by hand, enrolment completed with 10 recovery
+  codes, the second step at login accepted a fresh code, and a reused code was
+  refused. The test account was deleted afterwards.
+- Not verified: QR scanning (the server draws no QR image), other
+  authenticator apps, recovery-code login by hand, and disabling or
+  regenerating by hand. Recovery-code behaviour is covered only by automated
+  tests. The MFA encryption key has no rotation or managed storage yet
+  (deployment task). A lost device with no recovery codes needs the
+  server-side reset command, which does not exist yet (Step 9).
+- Still open in Phase 4: first-admin command and invitations (Step 9).

@@ -73,3 +73,59 @@ export async function sendPasswordChangedEmail({ to, firstName }) {
       `OnVendorsite`,
   });
 }
+export const MFA_ENABLED_SUBJECT = 'Two-step verification was turned on for your OnVendorsite account';
+export const MFA_DISABLED_SUBJECT = 'Two-step verification was turned off for your OnVendorsite account';
+export const RECOVERY_CODE_USED_SUBJECT = 'A recovery code was used on your OnVendorsite account';
+export const RECOVERY_CODES_REGENERATED_SUBJECT = 'Your OnVendorsite recovery codes were replaced';
+
+export async function sendMfaEnabledEmail({ to, firstName }) {
+  await getEmailProvider().send({
+    to,
+    subject: MFA_ENABLED_SUBJECT,
+    text:
+      `Hello ${firstName},\n\n` +
+      `Two-step verification was just turned on for your OnVendorsite account, and ` +
+      `you were logged out of your other devices.\n\n` +
+      `If this was not you, reset your password straight away.\n\n` +
+      `OnVendorsite`,
+  });
+}
+
+export async function sendMfaDisabledEmail({ to, firstName }) {
+  await getEmailProvider().send({
+    to,
+    subject: MFA_DISABLED_SUBJECT,
+    text:
+      `Hello ${firstName},\n\n` +
+      `Two-step verification was just turned off for your OnVendorsite account, and ` +
+      `you were logged out of your other devices.\n\n` +
+      `If this was not you, reset your password straight away.\n\n` +
+      `OnVendorsite`,
+  });
+}
+
+export async function sendRecoveryCodeUsedEmail({ to, firstName, remaining }) {
+  await getEmailProvider().send({
+    to,
+    subject: RECOVERY_CODE_USED_SUBJECT,
+    text:
+      `Hello ${firstName},\n\n` +
+      `A recovery code was just used to log in to your OnVendorsite account. ` +
+      `You have ${remaining} recovery codes left.\n\n` +
+      `If this was not you, reset your password straight away.\n\n` +
+      `OnVendorsite`,
+  });
+}
+
+export async function sendRecoveryCodesRegeneratedEmail({ to, firstName }) {
+  await getEmailProvider().send({
+    to,
+    subject: RECOVERY_CODES_REGENERATED_SUBJECT,
+    text:
+      `Hello ${firstName},\n\n` +
+      `The recovery codes for your OnVendorsite account were just replaced. ` +
+      `Your old codes no longer work.\n\n` +
+      `If this was not you, reset your password straight away.\n\n` +
+      `OnVendorsite`,
+  });
+}

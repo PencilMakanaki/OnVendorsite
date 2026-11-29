@@ -263,4 +263,19 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     otpauth link and the secret as plain text, so blind users can type it
     into an authenticator app. The server draws no QR image.
 52. **Hard rule:** no admin or staff account may be created until MFA works and
-    is tested. The first-admin command and invitations wait for Step 9.       
+    is tested. The first-admin command and invitations wait for Step 9. 
+
+## Approved 29 November 2026 (MFA endpoints)
+
+53. **Recovery codes:** 16 characters from a 31-character alphabet without
+    look-alike letters (about 79 bits), shown as four groups of four. Ten are
+    issued, stored only as HMAC-SHA256 hashes keyed with the server secret and
+    the user id, and each works once. Using one emails the owner a notice with
+    the number left. Regenerating replaces all of them.
+54. **Code checking and sessions:** every code or password-plus-code check is
+    counted on the account counter before it is checked, and on the session
+    counter for pending sessions. An accepted time step is claimed in one atomic
+    database update, so a code cannot be used twice, even in parallel. Turning
+    MFA on or off revokes the account's other sessions. Enabling MFA on a
+    pending session completes it. Disable and regenerate need a complete session,
+    the password and a current code.      

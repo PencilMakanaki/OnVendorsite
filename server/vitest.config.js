@@ -30,6 +30,7 @@ export default defineConfig({
       RATE_LIMIT_RESEND_VERIFICATION_MAX: '100000',
       RATE_LIMIT_FORGOT_PASSWORD_MAX: '100000',
       RATE_LIMIT_RESET_PASSWORD_MAX: '100000',
+      RATE_LIMIT_MFA_MAX: '100000',
     },
   },
 });
