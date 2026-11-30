@@ -239,3 +239,32 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   (deployment task). A lost device with no recovery codes needs the
   server-side reset command, which does not exist yet (Step 9).
 - Still open in Phase 4: first-admin command and invitations (Step 9).
+
+### Step 9: Invitations, first admin and MFA reset
+
+- Admin, staff and agent accounts exist only by invitation (decisions 55 to 63).
+  The first administrator comes from the server command npm run admin:create,
+  which creates an invitation and prints the one-time link. Invitations are
+  managed at /api/v1/invitations and accepted at /api/v1/invitations/accept.
+  Inviting an administrator needs the admin role, the admins.invite permission
+  and a current authenticator code. A person can grant only permissions they hold.
+- The MFA reset command (npm run mfa:reset) clears an account's MFA, revokes its
+  sessions and emails the owner. It never changes the password.
+- Test result (29 November 2026): 250 tests passed in 20 files (27 invitation and
+  reset tests, 23 + 4).
+- Manual checks on 29 and 30 November 2026 passed: the first-admin command refused
+  incomplete input, created an invitation (admin role, 48 hours, source
+  server_command) and refused a third address once an admin existed. Accepting
+  the link created an active admin with no MFA. The MFA reset command refused a
+  mismatched confirmation and an unknown address, then reset and emailed the
+  owner. The test data was deleted afterwards.
+- Found by hand testing and fixed: two leftover first-admin invitations could each
+  have created an administrator (decision 63).
+- Not verified: invitation management by hand with a staff inviter (covered by
+  automated tests only), the accept page (the React portals do not exist yet),
+  and the audit trail (there is no audit log yet, so both commands print an AUDIT
+  line only).
+- Phase 4 is complete for code, with these items still open: a real email
+  provider, QR scanning and other authenticator apps, recovery-code login by hand,
+  a background job queue to equalise response times, key management and rotation
+  for MFA_ENCRYPTION_KEY, HSTS behaviour in production, and the audit log module.

@@ -315,3 +315,18 @@ export async function regenerateRecoveryCodes({ user, session }, { password, cod
   await notify(sendRecoveryCodesRegeneratedEmail, { to: full.email, firstName: full.firstName });
   return { status: 'ok', recoveryCodes: recovery.map((item) => item.display) };
 }
+// Confirms a current authenticator code for a sensitive action. The code is used
+// up, like any other check. Returns { status: 'ok' } or a failure status.
+export async function confirmMfaCode({ user, session }, code) {
+  const full = await loadWithSecrets(user._id);
+  if (!full.mfaEnabled) return { status: 'not_enabled' };
+
+  const opened = await gate(full, session);
+  if (opened.status !== 'open') return opened;
+
+  const checked = await checkLiveCode(full, code);
+  if (!checked.valid) return rejected(opened);
+
+  await clearMfaThrottle(full._id);
+  return { status: 'ok' };
+}

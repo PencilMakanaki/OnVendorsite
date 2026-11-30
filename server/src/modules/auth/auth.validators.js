@@ -5,7 +5,7 @@ import { normalisePhone } from './phone.js';
 // Letters (any language), accents, spaces, apostrophes, hyphens and full stops.
 const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}' .-]*$/u;
 
-function nameField(label) {
+export function nameField(label) {
   return z
     .string({ message: `${label} is required.` })
     .trim()

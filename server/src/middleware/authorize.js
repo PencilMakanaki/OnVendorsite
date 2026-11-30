@@ -4,8 +4,14 @@ import { ROLES, ROLES_WITH_PERMISSIONS } from '../modules/users/user.constants.j
 
 // Run these after requireAuth, which sets req.auth. They never say which role
 // or permission was missing.
-function forbid(res) {
+export function forbid(res) {
   return res.status(403).json(failure('FORBIDDEN', 'You do not have permission to do this.'));
+}
+
+// Only staff and admin accounts can hold permissions. Admins get no bypass.
+export function hasPermission(user, permission) {
+  if (!ROLES_WITH_PERMISSIONS.includes(user.role)) return false;
+  return (user.permissions ?? []).includes(permission);
 }
 
 function currentUser(req, res) {
@@ -37,19 +43,14 @@ export function requireRole(...roles) {
   };
 }
 
-// The user must hold EVERY listed permission. Admins get no automatic bypass.
+// The user must hold EVERY listed permission.
 export function requirePermission(...permissions) {
   requireKnown('permission', permissions, PERMISSIONS);
 
   return function requirePermissionMiddleware(req, res, next) {
     const user = currentUser(req, res);
     if (!user) return undefined;
-
-    // Only staff and admin accounts can hold permissions at all.
-    if (!ROLES_WITH_PERMISSIONS.includes(user.role)) return forbid(res);
-
-    const held = new Set(user.permissions ?? []);
-    if (!permissions.every((permission) => held.has(permission))) return forbid(res);
+    if (!permissions.every((permission) => hasPermission(user, permission))) return forbid(res);
     return next();
   };
 }

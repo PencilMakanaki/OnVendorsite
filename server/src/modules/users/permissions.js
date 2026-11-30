@@ -1,6 +1,5 @@
 // The single list of valid permission names.
-// These nine come from the approved blueprint examples. We add more only when
-// a module that needs them is built.
+// We add more only when a module that needs them is built.
 export const PERMISSIONS = Object.freeze([
   'vendors.view',
   'vendors.approve',
@@ -11,6 +10,11 @@ export const PERMISSIONS = Object.freeze([
   'commission.edit',
   'payouts.approve',
   'audit.view',
+  'staff.invite',
+  'agents.invite',
+  'admins.invite',
+  'invitations.view',
+  'invitations.revoke',
 ]);
 
 // Permissions a new account of each role starts with.

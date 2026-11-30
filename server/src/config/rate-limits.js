@@ -6,6 +6,7 @@ export const DEFAULT_RATE_LIMITS = Object.freeze({
   forgotPassword: Object.freeze({ windowSeconds: 60 * 60, max: 10 }),
   resetPassword: Object.freeze({ windowSeconds: 15 * 60, max: 20 }),
   mfa: Object.freeze({ windowSeconds: 15 * 60, max: 30 }),
+  invitationAccept: Object.freeze({ windowSeconds: 15 * 60, max: 20 }),
 });
 
 const MAX_SETTING_NAMES = Object.freeze({
@@ -16,6 +17,7 @@ const MAX_SETTING_NAMES = Object.freeze({
   forgotPassword: 'RATE_LIMIT_FORGOT_PASSWORD_MAX',
   resetPassword: 'RATE_LIMIT_RESET_PASSWORD_MAX',
   mfa: 'RATE_LIMIT_MFA_MAX',
+  invitationAccept: 'RATE_LIMIT_INVITATION_ACCEPT_MAX',
 });
 
 export function parseRateLimits(source) {

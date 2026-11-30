@@ -12,7 +12,7 @@ import { sessionData } from './session.controller.js';
 import { validateBody } from '../../utils/validate.js';
 import { failure } from '../../utils/api-response.js';
 
-const CODE_FAILURE = { code: 'INVALID_MFA_CODE', message: 'The code is incorrect.' };
+export const CODE_FAILURE = { code: 'INVALID_MFA_CODE', message: 'The code is incorrect.' };
 const PASSWORD_CODE_FAILURE = {
   code: 'VERIFICATION_FAILED',
   message: 'The password or code is incorrect.',
@@ -25,7 +25,7 @@ const CONFLICTS = {
   not_enabled: ['MFA_NOT_ENABLED', 'Two-step verification is not turned on.'],
 };
 
-function respondWithFailure(req, res, result, invalid) {
+export function respondWithFailure(req, res, result, invalid) {
   if (result.status === 'locked') {
     res.set('Retry-After', String(result.retryAfterSeconds));
     return res.status(429).json({

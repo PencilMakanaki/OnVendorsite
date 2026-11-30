@@ -278,4 +278,50 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     database update, so a code cannot be used twice, even in parallel. Turning
     MFA on or off revokes the account's other sessions. Enabling MFA on a
     pending session completes it. Disable and regenerate need a complete session,
-    the password and a current code.      
+    the password and a current code.    
+
+## Approved 29 November 2026 (invitations, first admin, MFA reset)
+
+55. **Who gets in by invitation:** admin, staff and agent accounts exist only by
+    invitation. The first administrator comes from a server command that creates
+    an invitation, not an account, and prints the one-time link in the terminal.
+    It refuses to run if an active admin exists. Whoever can run commands on the
+    server controls it, which is its security model.
+56. **Invitation records:** the token is 256 random bits stored only as a SHA-256
+    hash. The emailed link carries it in the URL fragment (after the #), so it
+    never reaches server logs or referrer headers. One live invitation per email
+    (a new one revokes the old). Valid 48 hours for admins and 7 days for staff
+    and agents. An email that already has an account cannot be invited.
+57. **Accepting:** POST /api/v1/invitations/accept (the invitations area is added
+    to the blueprint's API list) takes the token, a new password, its
+    confirmation and consent. It creates an active account with a verified email
+    in one transaction. Staff and admin then log in and are forced into MFA
+    enrolment by the pending-session rule. Every bad token gets one generic
+    answer. Per-IP limit 20 per 15 minutes (a guess, configurable).
+58. **Permissions and escalation:** new permissions staff.invite, agents.invite,
+    admins.invite, invitations.view and invitations.revoke. A person can only
+    grant permissions they hold. Inviting an admin needs the admin role, the
+    admins.invite permission and a current authenticator code, so a stolen
+    session alone cannot create an administrator. Agents cannot hold
+    permissions.
+59. **Endpoints:** POST /api/v1/invitations, GET /api/v1/invitations and POST
+    /api/v1/invitations/:id/revoke. Responses never contain the token or the
+    link.
+60. **MFA reset command:** clears the account's MFA, revokes every session,
+    clears the MFA failure counter and emails the owner. It never changes the
+    password. It needs the email typed twice (--email and --confirm). The next
+    login forces enrolment again.
+61. **Known limits:** there is no audit log yet, so both commands print an audit
+    line to the terminal. The /accept-invitation page does not exist until the
+    React portals are built, so the full flow is tested only through the API.
+    Invitation management has no per-IP limit yet. The command-line wrappers are
+    tested by hand only.
+62. **Command structure:** the first-admin and MFA-reset logic lives in services
+    covered by automated tests. The command files only read arguments, call the
+    service and print the result.  
+63. **First-admin acceptance (found by hand testing on 29 November 2026):**
+    accepting an invitation made by the server command is refused if an active
+    administrator already exists, and retires every other live first-admin
+    invitation, in the same transaction that creates the account. Before this
+    fix, two leftover first-admin invitations could each have created an
+    administrator, because the check ran only when an invitation was created.

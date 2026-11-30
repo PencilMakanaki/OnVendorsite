@@ -31,6 +31,7 @@ export default defineConfig({
       RATE_LIMIT_FORGOT_PASSWORD_MAX: '100000',
       RATE_LIMIT_RESET_PASSWORD_MAX: '100000',
       RATE_LIMIT_MFA_MAX: '100000',
+      RATE_LIMIT_INVITATION_ACCEPT_MAX: '100000',
     },
   },
 });

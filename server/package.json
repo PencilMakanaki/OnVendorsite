@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "node --watch --env-file=../.env src/server.js",
     "start": "node --env-file=../.env src/server.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "admin:create": "node --env-file=../.env src/commands/create-first-admin.js",
+    "mfa:reset": "node --env-file=../.env src/commands/reset-mfa.js"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

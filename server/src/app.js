@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
 import { env } from './config/env.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createInvitationsRouter } from './modules/invitations/invitation.routes.js';
 import { securityHeaders } from './middleware/security-headers.js';
 import { createCors } from './middleware/cors.js';
 import { notFoundHandler, errorHandler } from './middleware/error-handler.js';
@@ -34,7 +35,9 @@ export function createApp(options = {}) {
     });
   });
 
-  app.use('/api/v1/auth', createAuthRouter(options.rateLimits ?? env.rateLimits));
+  const rateLimits = options.rateLimits ?? env.rateLimits;
+  app.use('/api/v1/auth', createAuthRouter(rateLimits));
+  app.use('/api/v1/invitations', createInvitationsRouter(rateLimits));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
