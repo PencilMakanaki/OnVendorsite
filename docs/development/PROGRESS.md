@@ -268,3 +268,29 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   provider, QR scanning and other authenticator apps, recovery-code login by hand,
   a background job queue to equalise response times, key management and rotation
   for MFA_ENCRYPTION_KEY, HSTS behaviour in production, and the audit log module.
+
+## Phase 5: Customer Storefront (in progress)
+
+### Sub-step 1: tooling and shell
+
+- Installed (as reported by npm on 30 November 2026): react-router 8.5.3, jsdom
+  31.0.1, @testing-library/react 16.3.3, @testing-library/user-event 14.6.13,
+  @testing-library/jest-dom 8.0.0, axe-core 4.14.1. React 19.3.1, Vite 8.3.8 and
+  Vitest 5.1.2 were already installed.
+- Built: the storefront shell (header, main navigation, footer, skip link), the
+  home and not found pages, colour and spacing tokens, base and layout CSS, a Page
+  component that sets the document title and moves focus to the h1 after a route
+  change (not on first load), an axe-core helper and the test setup. The storefront
+  entry is now index.html (decision 65). The dev server is fixed to port 5173.
+- Test result (30 November 2026): 25 client tests passed in 2 files (16 colour
+  checks computed from tokens.css, 9 shell tests). The production build lists
+  index.html and agent.html with no warnings.
+- Manual check in Chrome on 30 November 2026 passed: the page loads, the skip link
+  appears on the first Tab and moves focus into the content, a wrong address shows
+  the not found page and its link works, the layout holds at 200% zoom, and a
+  refresh on /nowhere shows the app's own not found page.
+- Not verified: the neutral palette is a placeholder until brand colours are
+  chosen. The colour checks are calculated from the token values, not measured on
+  the rendered page. No screen reader has been used yet (NVDA is to be installed
+  for the final accessibility pass). Behaviour in browsers other than Chrome is
+  untested. Nothing yet calls the API.

@@ -325,3 +325,39 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     invitation, in the same transaction that creates the account. Before this
     fix, two leftover first-admin invitations could each have created an
     administrator, because the check ran only when an invitation was created.
+
+## Approved 30 November 2026 (Phase 5: Customer Storefront)
+
+64. **Phase 5 scope:** the shell, the design system, the About Us, legal and home
+    pages, and every account screen the server already supports (register,
+    verify email, log in with the MFA step, log out, forgot and reset password, a
+    basic account page). Browsing, vendor search, cart and checkout wait for
+    Phases 7 to 9, when the catalog exists. No screen is built against data that
+    does not exist.
+65. **Routing and dev server:** react-router v8 in declarative mode (the package
+    is react-router, because v8 removed react-router-dom). The storefront entry
+    is renamed from storefront.html to index.html so the dev server can serve
+    real URLs like /login. agent.html stays a placeholder until Phase 11. The dev
+    server is fixed to port 5173 with strictPort, so it can never move to a port
+    the API's CORS allowlist does not know. This amends the file naming in
+    decision 2, not its meaning.
+66. **API client:** fetch with credentials included, the X-Portal header, an
+    in-memory CSRF token re-read from GET /auth/session at page load, one retry on
+    409 REFRESH_RETRY, and a countdown from Retry-After. Tokens stay in HttpOnly
+    cookies that JavaScript cannot read. The first real-browser test of the CORS
+    and cookie design happens here.
+67. **Accessibility rules for every screen:** landmarks and a skip link, one h1
+    per page, focus moved to the new h1 after a route change (not on first load),
+    document title per page, an error summary with links plus inline errors tied
+    to fields, correct autocomplete values, paste allowed in password fields,
+    touch targets of at least 24 px (44 px used), visible focus not hidden by
+    other content, no CAPTCHA or puzzle at login, and the lock countdown as text
+    announced politely at intervals.
+68. **Testing, content and brand:** Vitest with React Testing Library and jsdom.
+    axe-core is run directly, with the color-contrast rule off in jsdom (jsdom has
+    no layout), so contrast is checked in a real browser. Automated checks are
+    not enough: each screen also gets a keyboard-only pass and a screen reader
+    pass (NVDA, with Narrator as a fallback). The About Us text lives in a content
+    file until admins can edit it. Terms and Privacy are marked draft, with no
+    invented company details. A neutral palette and a text wordmark are used until
+    brand colours and a logo are supplied, and colours live in one tokens file.    

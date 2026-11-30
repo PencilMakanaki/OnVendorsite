@@ -1,18 +1,15 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '../styles/global.css';
-
-function StorefrontApp() {
-  return (
-    <main>
-      <h1>OnVendorsite Storefront</h1>
-      <p>This is the customer storefront portal.</p>
-    </main>
-  );
-}
+import { BrowserRouter } from 'react-router';
+import App from '../App.jsx';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/layout.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <StorefrontApp />
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </StrictMode>
 );
