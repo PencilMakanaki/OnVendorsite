@@ -294,3 +294,24 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   the rendered page. No screen reader has been used yet (NVDA is to be installed
   for the final accessibility pass). Behaviour in browsers other than Chrome is
   untested. Nothing yet calls the API.
+
+### Sub-step 2: shared UI components
+
+- Built: Button, TextField, Alert and ErrorSummary, a components.css stylesheet and
+  a test file. A busy Button stays in the Tab order and says it is disabled
+  instead of using a native disabled button, and it ignores clicks, so it cannot
+  submit a form twice. TextField ties the label, hint and error to the input, and
+  the error starts with a hidden "Error:" text. Alert starts every message with a
+  text label and uses role alert for errors and role status for the rest.
+  ErrorSummary lists links to the broken fields and takes focus only when the form
+  raises a submit signal, never on first render.
+- Test result (1 December 2026): 46 client tests passed in 3 files (21 new: 5
+  Button, 7 TextField, 3 Alert, 4 ErrorSummary, 2 axe checks of a form with and
+  without errors).
+- Two early failures: a test of mine pressed Tab after clicking a button, which
+  moved focus away (test fixed); and the error text ran into its "Error:" label
+  with no space in the accessible description, a real flaw in TextField (component
+  fixed, test kept).
+- Not verified: the components appear on no page yet, so their look, their focus
+  rings and their behaviour with real assistive technology are unchecked. Colour
+  contrast is calculated from the tokens, not measured on rendered pages.  
