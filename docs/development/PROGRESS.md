@@ -314,4 +314,26 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   fixed, test kept).
 - Not verified: the components appear on no page yet, so their look, their focus
   rings and their behaviour with real assistive technology are unchecked. Colour
-  contrast is calculated from the tokens, not measured on rendered pages.  
+  contrast is calculated from the tokens, not measured on rendered pages.
+
+### Sub-step 3: API client and auth context
+
+- Built (decisions 69 to 71): a fetch wrapper that sends cookies, the X-Portal header
+  and an in-memory CSRF token on writes, returns { ok, status, data } or
+  { ok: false, status, error } and never throws for HTTP, network or timeout
+  errors; one shared refresh with a retry on 401, a wait-and-retry on 409, and the
+  lock countdown from 429; a VITE_API_URL setting (development default
+  http://localhost:4000, required and https in production, and a production
+  build fails without it); and an AuthProvider with the states loading,
+  signedOut, pendingMfa and signedIn plus a connectionProblem flag.
+- Test result (1 December 2026): 77 client tests passed in 8 files (31 new: 5
+  address settings, 18 API client in three files, 8 auth context). The production
+  build succeeds with VITE_API_URL set and fails with a clear message without it.
+- Two early problems, both mine: a hand-patched test left broken brackets, and a
+  long pasted test file was cut off partway through. The client tests were split
+  into short files with a small shared helper, so each paste is easy to verify.
+- Not verified: the real-browser check. Mocked tests cannot show that Chrome, the
+  cookies and the CORS headers agree. That check, with the database, API and
+  storefront running together, is still to do. Anonymous visitors cost one extra
+  refresh request at page load (accepted). The production API address is still a
+  proposal and is not confirmed.    

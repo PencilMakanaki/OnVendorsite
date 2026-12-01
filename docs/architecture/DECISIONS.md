@@ -360,4 +360,31 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     pass (NVDA, with Narrator as a fallback). The About Us text lives in a content
     file until admins can edit it. Terms and Privacy are marked draft, with no
     invented company details. A neutral palette and a text wordmark are used until
-    brand colours and a logo are supplied, and colours live in one tokens file.    
+    brand colours and a logo are supplied, and colours live in one tokens file.
+
+## Approved 1 December 2026 (sub-step 3: API client and auth context)
+
+69. **API client and address:** one fetch wrapper that sends cookies, JSON, the
+    X-Portal header and an in-memory CSRF token on non-GET requests. It never
+    throws for HTTP errors and returns { ok, status, data } or { ok: false,
+    status, error }. Network failure and a 15-second timeout return the codes
+    NETWORK and TIMEOUT. The CSRF token is read from login, session and refresh
+    responses and kept in memory only. Nothing is stored in localStorage or
+    sessionStorage. The API address comes from VITE_API_URL: in development it
+    defaults to http://localhost:4000, and a production build fails if it is
+    missing, must be an https origin, and the production address is not
+    confirmed.
+70. **Staying signed in:** an authenticated call that gets 401 triggers one
+    POST /auth/refresh and then one retry of the original call. Calls failing at
+    the same moment share one refresh. A 409 REFRESH_RETRY from the refresh
+    waits briefly and retries the original once without signing out. A refresh
+    that fails with 401 signs the person out. A refresh that fails for another
+    reason (network, lock) does not. Login, register, verify and reset calls skip
+    the refresh. A 429 returns retryAfterSeconds from the body, or from the
+    Retry-After header.
+71. **Auth context:** a provider holding status (loading, signedOut, pendingMfa,
+    signedIn), the user, the MFA details and a connectionProblem flag, with
+    applySession and logout. It asks GET /auth/session when the page loads.
+    Mocked tests cannot prove that the real browser, the cookies and the CORS
+    headers agree, so a by-hand check in a real browser is required. Anonymous
+    visitors cost one extra refresh request on page load, which is accepted.        
