@@ -5,7 +5,7 @@
   "type": "module",
   "main": "src/server.js",
   "scripts": {
-    "dev": "node --watch --env-file=../.env src/server.js",
+    "dev": "node --watch-path=./src --env-file=../.env src/server.js",
     "start": "node --env-file=../.env src/server.js",
     "test": "vitest run",
     "admin:create": "node --env-file=../.env src/commands/create-first-admin.js",

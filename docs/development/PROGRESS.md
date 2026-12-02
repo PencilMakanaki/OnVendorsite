@@ -337,3 +337,27 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   storefront running together, is still to do. Anonymous visitors cost one extra
   refresh request at page load (accepted). The production API address is still a
   proposal and is not confirmed.    
+
+### Sub-step 3, real-browser check (2 December 2026)
+
+- Found by this check and fixed (decision 72): the API dev server restarted in the
+  middle of the first full request after each start, because plain node --watch
+  also watched node_modules and a library loaded for the first time. Chrome
+  reported "Failed to fetch". The empty-body probes returned 400 only because they
+  never reached the library. The same iconv-lite restart line appeared in the API
+  window on 26 and 27 November and was wrongly dismissed as harmless. Not caused
+  by CORS or by browser extensions (checked in a normal and an Incognito window).
+- Passed in Chrome (normal and Incognito), from the page at localhost:5173 to the
+  API at localhost:4000, with requests typed by hand in the console: a plain GET, a
+  full registration, a duplicate registration (same 202 answer, and the owner
+  notice email), resend, email verification, login (the Set-Cookie header was
+  invisible to JavaScript), a session check with the stored HttpOnly cookies,
+  refresh, a write without the security token (403 CSRF_TOKEN_INVALID), the same
+  write with it (200, so the CORS allowlist lets X-CSRF-Token through the
+  preflight), logout everywhere, and a session check afterwards (401). The test
+  accounts were deleted.
+- Not verified: the cookie attributes (Path, Secure, SameSite) were not inspected in
+  Chrome's own cookie panel (automated tests cover them). The storefront's own
+  api-client.js has not run in a browser yet, because every call above was typed
+  by hand. Other browsers are untested. Everything ran over plain http on
+  localhost, so Secure cookies and HSTS are untested in a browser.

@@ -387,4 +387,13 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     applySession and logout. It asks GET /auth/session when the page loads.
     Mocked tests cannot prove that the real browser, the cookies and the CORS
     headers agree, so a by-hand check in a real browser is required. Anonymous
-    visitors cost one extra refresh request on page load, which is accepted.        
+    visitors cost one extra refresh request on page load, which is accepted. 
+
+72. **Development server restarts:** the API's dev script watches only ./src
+    (node --watch-path=./src). Plain --watch also watched node_modules, so the
+    first real request that loaded a library for the first time (iconv-lite, which
+    reads request bodies) made the server restart in the middle of that request.
+    The browser saw a reset connection ("Failed to fetch"). Editing server/.env
+    no longer restarts the server, so after changing .env stop the API and start
+    it again. This affects development only: production uses npm start, which has
+    no watcher.       
