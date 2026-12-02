@@ -396,4 +396,33 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     The browser saw a reset connection ("Failed to fetch"). Editing server/.env
     no longer restarts the server, so after changing .env stop the API and start
     it again. This affects development only: production uses npm start, which has
-    no watcher.       
+    no watcher.     
+## Approved 2 December 2026 (sub-step 4: register and verify email)
+
+73. **Register and verify screens:** routes /register, /verify-email, /terms and
+    /privacy. The register form asks for first name, last name, email, phone,
+    password, password confirmation and two checkboxes (Terms, Privacy). The
+    browser checks the obvious things first for quick feedback, and the server stays
+    the authority: its field errors are placed on the matching inputs and any
+    unmatched ones go in the error summary, which takes focus when the person
+    presses submit. One "Show password" checkbox reveals both password fields, and
+    paste stays allowed everywhere. After submitting, the screen shows the neutral
+    message from decision 16 and moves to /verify-email, carrying the email in the
+    router's in-memory state and not in the web address (a refresh asks for it
+    again). The verify screen takes the email and the 6-digit code (numeric
+    keyboard, one-time-code autofill), offers "Send a new code" with a 60-second
+    countdown announced politely, and shows the server's wait time on a 429. On
+    success it links to log in, which does not exist until sub-step 5.
+74. **Draft legal pages:** /terms and /privacy exist now because the register form
+    links to them. Both say plainly that they are drafts and not final legal text,
+    contain no company details and make no legal promises. The policy version
+    draft-0 recorded at registration marks the placeholder.
+75. **Company and legal content (owner's note, 2 December 2026):** the owner will
+    supply the company information, the policy and the terms and conditions at a
+    suitable time. Nothing is invented in the meantime. The final legal text should
+    be reviewed by a qualified Nigerian lawyer before it is treated as final. The
+    approved About Us text is used as written. Content lives in content files until
+    admins can edit it (Admin phase). Data inventory for the lawyer: sessions store
+    the IP address and a browser description until 30 days after a session could
+    last no longer; rate limits and login counters store only keyed hashes of IP
+    addresses and emails; registration stores consent times and the policy version.  

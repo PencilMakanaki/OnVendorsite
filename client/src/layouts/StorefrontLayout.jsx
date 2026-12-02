@@ -27,6 +27,16 @@ export default function StorefrontLayout() {
       </main>
       <footer className="site-footer">
         <div className="container">
+          <nav aria-label="Legal" className="footer-nav">
+            <ul>
+              <li>
+                <Link to="/terms">Terms and Conditions</Link>
+              </li>
+              <li>
+                <Link to="/privacy">Privacy Policy</Link>
+              </li>
+            </ul>
+          </nav>
           <p>OnVendorsite. One Marketplace. Multiple Businesses. More Opportunities.</p>
         </div>
       </footer>
