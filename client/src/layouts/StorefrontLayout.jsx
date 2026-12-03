@@ -18,6 +18,9 @@ export default function StorefrontLayout() {
                   Home
                 </NavLink>
               </li>
+              <li>
+                <NavLink to="/register">Create account</NavLink>
+              </li>
             </ul>
           </nav>
         </div>

@@ -361,3 +361,36 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   api-client.js has not run in a browser yet, because every call above was typed
   by hand. Other browsers are untested. Everything ran over plain http on
   localhost, so Secure cookies and HSTS are untested in a browser.
+
+### Sub-step 4: register and verify email
+
+- Built (decisions 73 to 75): the Checkbox component, the draft Terms and Privacy
+  pages, the register screen, the verify email screen, shared form validation and
+  helpers, and "Create account" in the main navigation. Page now accepts a
+  focusSignal so a screen can move focus to its heading when content changes in
+  place. The register form checks the obvious things in the browser, places server
+  field errors on the matching inputs, shows one "Show passwords" checkbox, opens
+  the legal links in a new tab and carries the email to the verify screen in the
+  router's memory. The verify screen sends the code without spaces, shows a
+  60-second countdown for a new code with polite announcements, and uses the
+  server's wait time on a 429.
+- Test result (3 December 2026): 131 client tests passed in 14 files (54 new in
+  this sub-step: 6 Checkbox, 5 legal pages, 11 + 5 form helpers, 14 register, 13
+  verify). The production build succeeds. One test failed once, on a bad assertion
+  of mine (it expected one status region, and the page correctly has two). The
+  line was removed.
+- Manual check in Chrome on 3 December 2026, reported by the project owner as
+  passing: keyboard-only use of the register form (heading focus, visible focus
+  outline, error summary taking focus, summary links moving focus into fields,
+  Space on checkboxes), a real registration and email verification through the
+  real screens against the real API, a repeat registration with the same email
+  showing the same verify screen, a wrong code showing the error, and 200% zoom.
+  This was the first browser run of the storefront's own api-client.js. The test
+  account was deleted afterwards.
+- Known gap: the "Log in" link after verifying leads to the not found page until
+  sub-step 5 adds the login screen.
+- Not verified: the cookie attributes in Chrome's own cookie panel, the 429 and
+  countdown behaviour against the real API, other browsers, any screen reader (NVDA
+  is to be installed for the final pass), and the rendered colour contrast (only
+  computed from the tokens). The legal pages are drafts and the company
+  information, policy and terms are still to be supplied (decision 75).
