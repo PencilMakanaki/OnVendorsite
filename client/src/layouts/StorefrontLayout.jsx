@@ -1,4 +1,47 @@
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import Button from '../components/Button.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+
+function AccountLinks() {
+  const { status, logout } = useAuth();
+  const navigate = useNavigate();
+
+  // Nothing shows until the first session check has finished, so the links
+  // do not flash from one state to the other.
+  if (status === 'loading') return null;
+
+  if (status === 'signedIn') {
+    return (
+      <>
+        <li>
+          <NavLink to="/account">Account</NavLink>
+        </li>
+        <li>
+          <Button
+            variant="secondary"
+            onClick={async () => {
+              await logout();
+              navigate('/');
+            }}
+          >
+            Log out
+          </Button>
+        </li>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <li>
+        <NavLink to="/login">Log in</NavLink>
+      </li>
+      <li>
+        <NavLink to="/register">Create account</NavLink>
+      </li>
+    </>
+  );
+}
 
 export default function StorefrontLayout() {
   return (
@@ -18,9 +61,7 @@ export default function StorefrontLayout() {
                   Home
                 </NavLink>
               </li>
-              <li>
-                <NavLink to="/register">Create account</NavLink>
-              </li>
+              <AccountLinks />
             </ul>
           </nav>
         </div>

@@ -1,3 +1,4 @@
+import { idleApi } from './test/fake-api.js';
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -8,7 +9,7 @@ import { checkAccessibility } from './test/axe.js';
 function renderAt(path) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <App api={idleApi()} />
     </MemoryRouter>
   );
 }

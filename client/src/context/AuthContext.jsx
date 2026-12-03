@@ -46,9 +46,19 @@ export function AuthProvider({ api = defaultApi, children }) {
     setState(SIGNED_OUT);
   }, [api]);
 
+  // Returns the API result, so a screen can show an error when it fails.
+  const logoutAll = useCallback(async () => {
+    const result = await api.post('/auth/logout-all', {});
+    if (result.ok) {
+      api.clearSession();
+      setState(SIGNED_OUT);
+    }
+    return result;
+  }, [api]);
+
   const value = useMemo(
-    () => ({ ...state, applySession, logout }),
-    [state, applySession, logout]
+    () => ({ ...state, applySession, logout, logoutAll }),
+    [state, applySession, logout, logoutAll]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

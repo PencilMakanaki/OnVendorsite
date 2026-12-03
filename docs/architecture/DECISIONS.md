@@ -425,4 +425,31 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     admins can edit it (Admin phase). Data inventory for the lawyer: sessions store
     the IP address and a browser description until 30 days after a session could
     last no longer; rate limits and login counters store only keyed hashes of IP
-    addresses and emails; registration stores consent times and the policy version.  
+    addresses and emails; registration stores consent times and the policy version. 
+## Approved 3 December 2026 (sub-step 5: log in, MFA step, log out, account page)
+
+76. **Sign-in state in the storefront:** App wraps everything in the auth provider
+    (it accepts an api prop so tests can supply a fake). The header shows "Log in"
+    and "Create account" when signed out or in the middle of the MFA step, "Account"
+    and a "Log out" button when signed in, and neither while the first session check
+    is running. Logging out signs out and returns home. Register and login
+    redirect signed-in people to /account, and a half-open (MFA pending) session is
+    sent to /login/verify. These route guards are a convenience only: the server
+    checks every request again.
+77. **Returning to where the person came from:** a guarded page passes its path and
+    query in the router's state. After login the person goes back there only if the
+    path is inside the site: it starts with a single /, has no backslash or control
+    characters, is at most 300 characters and is not a sign-in page. Anything else
+    goes to /account, so a crafted address cannot send someone to another site.
+78. **Login, MFA step and account page:** the login screen shows the server's
+    generic wrong-password message, a lock countdown announced politely at
+    intervals with the button unavailable until it ends, and a link to the verify
+    screen when the email is not verified. The second step (/login/verify) takes a
+    6-digit code or a recovery code, and if the server ends the session (five wrong
+    codes or ten minutes) it says so and links back to login. The account page
+    shows name, email and whether two-step verification is on, with "Log out" and
+    "Log out of all devices". No phone number is shown (the session response does
+    not carry it). There is no forgot-password link until sub-step 6 builds that
+    screen.
+79. **Sub-step 5b:** customers' optional two-step verification setup (secret shown as
+    text, recovery codes, turning it off) is its own later sub-step. 
