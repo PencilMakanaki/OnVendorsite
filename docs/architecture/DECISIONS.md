@@ -453,3 +453,8 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     screen.
 79. **Sub-step 5b:** customers' optional two-step verification setup (secret shown as
     text, recovery codes, turning it off) is its own later sub-step. 
+80. **Logging out from a guarded page:** the auth provider records when a person chose
+    to log out (signedOutOnPurpose). While it is set, RequireSignedIn renders nothing
+    instead of redirecting to /login, so the person ends on the home page and not on
+    the login page. The flag is cleared when the guarded page unmounts. A session that
+    the server ended, or a visit to a guarded page while signed out, still redirects

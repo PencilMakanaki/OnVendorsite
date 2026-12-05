@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import App from '../App.jsx';
@@ -45,6 +45,6 @@ describe('the header', () => {
     expect(await screen.findByRole('link', { name: 'Log in' })).toBeInTheDocument();
     expect(api.post).toHaveBeenCalledWith('/auth/logout', undefined, { authenticated: false });
     expect(api.clearSession).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('heading', { level: 1, name: 'Welcome to OnVendorsite' })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Welcome to OnVendorsite' })).toHaveFocus());
   });
 });

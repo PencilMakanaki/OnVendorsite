@@ -3,8 +3,14 @@ import { api as defaultApi } from '../services/api.js';
 
 const AuthContext = createContext(null);
 
-const LOADING = { status: 'loading', user: null, mfa: null, connectionProblem: false };
-const SIGNED_OUT = { status: 'signedOut', user: null, mfa: null, connectionProblem: false };
+const LOADING = {
+  status: 'loading',
+  user: null,
+  mfa: null,
+  connectionProblem: false,
+  signedOutOnPurpose: false,
+};
+const SIGNED_OUT = { ...LOADING, status: 'signedOut' };
 
 function fromSessionData(data) {
   return {
@@ -12,6 +18,7 @@ function fromSessionData(data) {
     user: data.user,
     mfa: data.mfa,
     connectionProblem: false,
+    signedOutOnPurpose: false,
   };
 }
 
@@ -40,25 +47,47 @@ export function AuthProvider({ api = defaultApi, children }) {
 
   const applySession = useCallback((data) => setState(fromSessionData(data)), []);
 
-  const logout = useCallback(async () => {
-    await api.post('/auth/logout', undefined, { authenticated: false });
+  // "beforeSignOut" runs just before the person is signed out, so a screen can start
+  // moving to another page. signedOutOnPurpose tells the route guards not to send
+  // them to /login in the meantime (decision 80).
+  const logout = useCallback(
+    async (beforeSignOut) => {
+      await api.post('/auth/logout', undefined, { authenticated: false });
+      api.clearSession();
+      beforeSignOut?.();
+      setState({ ...SIGNED_OUT, signedOutOnPurpose: true });
+    },
+    [api]
+  );
+
+  // Returns the API result, so a screen can show an error when it fails.
+  const logoutAll = useCallback(
+    async (beforeSignOut) => {
+      const result = await api.post('/auth/logout-all', {});
+      if (result.ok) {
+        api.clearSession();
+        beforeSignOut?.();
+        setState({ ...SIGNED_OUT, signedOutOnPurpose: true });
+      }
+      return result;
+    },
+    [api]
+  );
+
+  // For a screen that learns the server has ended the session (decision 78).
+  const markSignedOut = useCallback(() => {
     api.clearSession();
     setState(SIGNED_OUT);
   }, [api]);
 
-  // Returns the API result, so a screen can show an error when it fails.
-  const logoutAll = useCallback(async () => {
-    const result = await api.post('/auth/logout-all', {});
-    if (result.ok) {
-      api.clearSession();
-      setState(SIGNED_OUT);
-    }
-    return result;
-  }, [api]);
+  const acknowledgeSignOut = useCallback(
+    () => setState((current) => (current.signedOutOnPurpose ? { ...current, signedOutOnPurpose: false } : current)),
+    []
+  );
 
   const value = useMemo(
-    () => ({ ...state, applySession, logout, logoutAll }),
-    [state, applySession, logout, logoutAll]
+    () => ({ ...state, applySession, logout, logoutAll, markSignedOut, acknowledgeSignOut }),
+    [state, applySession, logout, logoutAll, markSignedOut, acknowledgeSignOut]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

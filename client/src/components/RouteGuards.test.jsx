@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { AuthProvider } from '../context/AuthContext.jsx';
+import userEvent from '@testing-library/user-event';
+import { Link, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { AuthProvider, useAuth } from '../context/AuthContext.jsx';
 import { RequireSignedIn, RedirectIfSignedIn } from './RouteGuards.jsx';
 import { idleApi, signedOutApi, signedInApi, pendingApi } from '../test/fake-api.js';
 
@@ -13,6 +14,12 @@ function Where({ label }) {
       {state?.from ? ` from ${state.from}` : ''}
     </p>
   );
+}
+
+function LogoutButton() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  return <button onClick={() => logout(() => navigate('/home'))}>out</button>;
 }
 
 function renderAt(path, api) {
@@ -34,7 +41,17 @@ function renderAt(path, api) {
             element={
               <RequireSignedIn>
                 <Where label="ACCOUNT" />
+                <LogoutButton />
               </RequireSignedIn>
+            }
+          />
+          <Route
+            path="/home"
+            element={
+              <>
+                <Where label="HOME" />
+                <Link to="/account">back</Link>
+              </>
             }
           />
         </Routes>
@@ -78,5 +95,18 @@ describe('route guards', () => {
   it('show the login page to a signed-out visitor', async () => {
     renderAt('/login', signedOutApi());
     expect(await screen.findByText('LOGIN')).toBeInTheDocument();
+  });
+
+  it('let someone who chose to log out reach their destination, then guard again', async () => {
+    const user = userEvent.setup();
+    renderAt('/account', signedInApi());
+
+    await user.click(await screen.findByRole('button', { name: 'out' }));
+    expect(await screen.findByText('HOME')).toBeInTheDocument();
+    expect(screen.queryByText(/LOGIN/)).not.toBeInTheDocument();
+
+    // The page is gone, so the guard is back to normal for the next visit.
+    await user.click(screen.getByRole('link', { name: 'back' }));
+    expect(await screen.findByText('LOGIN from /account')).toBeInTheDocument();
   });
 });

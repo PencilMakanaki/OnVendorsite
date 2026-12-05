@@ -19,10 +19,7 @@ function AccountLinks() {
         <li>
           <Button
             variant="secondary"
-            onClick={async () => {
-              await logout();
-              navigate('/');
-            }}
+            onClick={() => logout(() => navigate('/'))}
           >
             Log out
           </Button>

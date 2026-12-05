@@ -1,9 +1,12 @@
 import { Route, Routes } from 'react-router';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { api as defaultApi } from './services/api.js';
-import { RedirectIfSignedIn } from './components/RouteGuards.jsx';
+import { RedirectIfSignedIn, RequireSignedIn } from './components/RouteGuards.jsx';
 import StorefrontLayout from './layouts/StorefrontLayout.jsx';
 import HomePage from './pages/storefront/HomePage.jsx';
+import LoginPage from './pages/storefront/LoginPage.jsx';
+import MfaStepPage from './pages/storefront/MfaStepPage.jsx';
+import AccountPage from './pages/storefront/AccountPage.jsx';
 import RegisterPage from './pages/storefront/RegisterPage.jsx';
 import VerifyEmailPage from './pages/storefront/VerifyEmailPage.jsx';
 import TermsPage from './pages/storefront/TermsPage.jsx';
@@ -18,14 +21,31 @@ export default function App({ api = defaultApi }) {
         <Route element={<StorefrontLayout />}>
           <Route index element={<HomePage />} />
           <Route
-            path="register"
+            path="login"
             element={
               <RedirectIfSignedIn>
-                <RegisterPage />
+                <LoginPage api={api} />
               </RedirectIfSignedIn>
             }
           />
-          <Route path="verify-email" element={<VerifyEmailPage />} />
+          <Route path="login/verify" element={<MfaStepPage api={api} />} />
+          <Route
+            path="account"
+            element={
+              <RequireSignedIn>
+                <AccountPage />
+              </RequireSignedIn>
+            }
+          />
+          <Route
+            path="register"
+            element={
+              <RedirectIfSignedIn>
+                <RegisterPage api={api} />
+              </RedirectIfSignedIn>
+            }
+          />
+          <Route path="verify-email" element={<VerifyEmailPage api={api} />} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="*" element={<NotFoundPage />} />

@@ -394,3 +394,33 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   is to be installed for the final pass), and the rendered colour contrast (only
   computed from the tokens). The legal pages are drafts and the company
   information, policy and terms are still to be supplied (decision 75).
+### Sub-step 5: log in, the MFA step, log out and the account page
+- Built (decisions 76 to 80): sign-in state for the whole storefront (App wraps
+  everything in the auth provider), a header that shows Log in and Create account when
+  signed out and Account and Log out when signed in, route guards (/account needs a
+  session, login and register send signed-in people to /account, a half-open session
+  goes to /login/verify), a safe return path (only paths inside the site, never a
+  sign-in page), the login screen, the MFA second step with a recovery-code option,
+  and the account page with "Log out" and "Log out of all devices". A countdown hook
+  announces the wait politely at the start and at 30, 10 and 0 seconds.
+- Found by failing tests and fixed: logging out from a guarded page ended on /login
+  instead of the home page, because the route guard redirected during the same
+  update (decision 80, a real bug); the lock wait appeared three times on the login
+  screen (the alert now shows only the server's message); the "login has ended"
+  screen did not move focus and did not tell the provider the session was gone
+  (decision 78); and several tests read the page title or focus before the page had
+  settled (the tests now wait).
+- Test result (5 December 2026): 185 client tests passed in 21 files (54 new in
+  this sub-step). The production build succeeds.
+- Manual check in Chrome on 5 December 2026, reported by the project owner as
+  passing from start to finish: registering and verifying a real account through
+  the real screens, an empty login form, wrong passwords and the lock countdown,
+  a successful login to the account page, the header changing, staying signed in
+  after a reload, logging out to the home page, a guarded address while signed out
+  being sent to login and back, and logging out of all devices. The test account
+  was deleted afterwards.
+- Not verified: the MFA second step in a browser (a customer cannot turn MFA on
+  until sub-step 5b, so only the mocked tests and the earlier server tests cover
+  it), any screen reader (NVDA is to be installed for the final pass), other
+  browsers, the rendered colour contrast, and the cookie attributes in Chrome's own
+  panel. There is no forgot-password link until sub-step 6.
