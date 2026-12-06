@@ -4,6 +4,7 @@ import { api as defaultApi } from './services/api.js';
 import { RedirectIfSignedIn, RequireSignedIn } from './components/RouteGuards.jsx';
 import StorefrontLayout from './layouts/StorefrontLayout.jsx';
 import HomePage from './pages/storefront/HomePage.jsx';
+import AboutPage from './pages/storefront/AboutPage.jsx';
 import LoginPage from './pages/storefront/LoginPage.jsx';
 import MfaStepPage from './pages/storefront/MfaStepPage.jsx';
 import AccountPage from './pages/storefront/AccountPage.jsx';
@@ -22,6 +23,7 @@ export default function App({ api = defaultApi }) {
       <Routes>
         <Route element={<StorefrontLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="about" element={<AboutPage />} />
           <Route
             path="login"
             element={

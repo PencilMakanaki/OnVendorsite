@@ -17,10 +17,7 @@ function AccountLinks() {
           <NavLink to="/account">Account</NavLink>
         </li>
         <li>
-          <Button
-            variant="secondary"
-            onClick={() => logout(() => navigate('/'))}
-          >
+          <Button variant="secondary" onClick={() => logout(() => navigate('/'))}>
             Log out
           </Button>
         </li>
@@ -57,6 +54,9 @@ export default function StorefrontLayout() {
                 <NavLink to="/" end>
                   Home
                 </NavLink>
+              </li>
+              <li>
+                <NavLink to="/about">About Us</NavLink>
               </li>
               <AccountLinks />
             </ul>

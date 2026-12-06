@@ -479,3 +479,22 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     was logged out, and links to log in. It never logs the person in, as the server
     decided. The screens work while the account is locked, because the server's reset
     limits are separate from the login lock (decision 35).
+
+    ## Approved 6 December 2026 (About Us and the home page)
+
+84. **About Us page:** /about, reachable without logging in, linked as "About Us" from the
+    main navigation (not the footer, so the footer's Legal navigation stays purely
+    legal). The approved text from Part 24 of the blueprint is used exactly as supplied,
+    stored in client/src/content/about-content.js so admins can edit it later without
+    code (Admin phase). Headings in the approved order: one h1, h2 for Our Mission, Our
+    Vision, What We Do, Our Values and Our Commitment, h3 for the five audiences, and
+    the six values as a definition list. It links to the Terms and Privacy pages. It
+    contains no contact details, address or registration numbers, because none have
+    been supplied.
+85. **Open question for the owner:** the approved About Us text describes the finished
+    marketplace (secure payments, an organised delivery network, a verification
+    network), and most of that is not built yet. The text is used as approved. Whether
+    to add a short note that the marketplace is still being built is the owner's
+    decision.
+86. **Home page:** a short honest welcome that says nothing can be bought yet, with a
+    link to About Us and, for signed-out visitors only, a link to create an account.

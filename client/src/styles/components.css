@@ -189,3 +189,26 @@
   gap: var(--space-3) var(--space-4);
   margin: 0 0 var(--space-4);
 }
+.tagline {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.about-values {
+  margin: 0 0 var(--space-6);
+  max-width: 70ch;
+}
+
+.about-values dt {
+  margin-top: var(--space-4);
+  font-weight: 700;
+}
+
+.about-values dd {
+  margin: 0;
+}
+
+.about-closing {
+  margin-top: var(--space-8);
+}

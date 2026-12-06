@@ -450,3 +450,26 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   browsers, the rendered colour contrast and the cookie attributes in Chrome's own
   panel. Reset emails are printed by the console adapter, so real email delivery is
   untested (no real email provider exists yet).
+
+  ### About Us and the home page
+  
+- Built (decisions 84 to 86): /about with the approved text from Part 24 of the
+  blueprint, stored in client/src/content/about-content.js. One h1, h2 for Our
+  Mission, Our Vision, What We Do, Our Values and Our Commitment, h3 for the five
+  audiences, and the six values as a definition list. It links to the Terms and
+  Privacy pages and contains no contact details, address or registration numbers,
+  because none were supplied. "About Us" is in the main navigation. The home page
+  says honestly that nothing can be bought yet and links to About Us, and to
+  creating an account for signed-out visitors only.
+- Test result (6 December 2026): 231 client tests passed in 27 files (15 new: 12
+  About Us, 3 home page). The production build succeeds.
+- Manual check in Chrome on 6 December 2026, reported by the project owner as
+  working as expected, including at 200% zoom. A separate keyboard-only pass was
+  requested but not itemised in the report.
+- Open question for the owner (decision 85): the approved text describes the finished
+  marketplace (secure payments, delivery network, verification network), and most of
+  that is not built yet. The text is used as approved. Whether to add a short "we are
+  still building this" note is the owner's decision.
+- Not verified: any screen reader (NVDA is to be installed for the final pass), other
+  browsers, and rendered colour contrast. Company contact details, the final policy and
+  the final terms are still to be supplied (decision 75).
