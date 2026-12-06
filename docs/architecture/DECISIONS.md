@@ -397,6 +397,7 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     no longer restarts the server, so after changing .env stop the API and start
     it again. This affects development only: production uses npm start, which has
     no watcher.     
+
 ## Approved 2 December 2026 (sub-step 4: register and verify email)
 
 73. **Register and verify screens:** routes /register, /verify-email, /terms and
@@ -425,7 +426,8 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     admins can edit it (Admin phase). Data inventory for the lawyer: sessions store
     the IP address and a browser description until 30 days after a session could
     last no longer; rate limits and login counters store only keyed hashes of IP
-    addresses and emails; registration stores consent times and the policy version. 
+    addresses and emails; registration stores consent times and the policy version.
+
 ## Approved 3 December 2026 (sub-step 5: log in, MFA step, log out, account page)
 
 76. **Sign-in state in the storefront:** App wraps everything in the auth provider
@@ -458,3 +460,22 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     instead of redirecting to /login, so the person ends on the home page and not on
     the login page. The flag is cleared when the guarded page unmounts. A session that
     the server ended, or a visit to a guarded page while signed out, still redirects
+
+    ## Approved 5 December 2026 (sub-step 6: forgot and reset password)
+
+81. **Forgot and reset screens:** /forgot-password takes an email and always moves to
+    /reset-password with the same neutral notice, whether or not the account exists
+    (decision 16 and 36). The email travels in the router's memory, not in the address.
+    A "Forgot your password?" link is added to the login page. Both routes are wrapped
+    in RedirectIfSignedIn, so a signed-in person goes to /account and a half-open
+    session goes to /login/verify.
+82. **Reset screen:** email, an 8-digit code (spaces removed before sending), a new
+    password with the registration rules, one "Show passwords" checkbox and paste
+    allowed. "Send a new code" asks /auth/forgot-password again, starts a 60-second
+    countdown announced politely (or the wait the server asks for on a 429) and uses
+    neutral wording, because the server answers the same whether or not a code was
+    sent.
+83. **After a reset:** the screen says the password was changed and that every device
+    was logged out, and links to log in. It never logs the person in, as the server
+    decided. The screens work while the account is locked, because the server's reset
+    limits are separate from the login lock (decision 35).

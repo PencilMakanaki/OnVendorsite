@@ -394,7 +394,9 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   is to be installed for the final pass), and the rendered colour contrast (only
   computed from the tokens). The legal pages are drafts and the company
   information, policy and terms are still to be supplied (decision 75).
+
 ### Sub-step 5: log in, the MFA step, log out and the account page
+
 - Built (decisions 76 to 80): sign-in state for the whole storefront (App wraps
   everything in the auth provider), a header that shows Log in and Create account when
   signed out and Account and Log out when signed in, route guards (/account needs a
@@ -424,3 +426,27 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   it), any screen reader (NVDA is to be installed for the final pass), other
   browsers, the rendered colour contrast, and the cookie attributes in Chrome's own
   panel. There is no forgot-password link until sub-step 6.
+
+### Sub-step 6: forgot and reset password
+
+- Built (decisions 81 to 83): /forgot-password and /reset-password (both redirect
+  signed-in people), a "Forgot your password?" link on the login page, the reset
+  validation (email, 8-digit code, new password, confirmation), a "Send a new code"
+  button with a 60-second countdown and polite announcements, the server's wait on a
+  429, and a success page that says every device was logged out. The email travels in
+  the router's memory. Neutral wording is used throughout, because the server answers
+  the same whether or not an account exists.
+- Test result (6 December 2026): 216 client tests passed in 25 files (31 new: 5
+  reset validation, 9 forgot page, 13 reset page, 4 resend). The production build
+  succeeds.
+- Manual check in Chrome on 6 December 2026, reported by the project owner as working
+  from beginning to end: a real account made through the real screens, the forgot
+  link by keyboard, the empty form, a real reset email with an 8-digit code, a wrong
+  code refused, the right code accepted, the old password refused and the new one
+  accepted, and a full reset while the login was locked (decision 35), followed by a
+  login with the newest password. The report also covered the 200% zoom request but
+  did not itemise it. The test account was deleted afterwards.
+- Not verified: any screen reader (NVDA is to be installed for the final pass), other
+  browsers, the rendered colour contrast and the cookie attributes in Chrome's own
+  panel. Reset emails are printed by the console adapter, so real email delivery is
+  untested (no real email provider exists yet).

@@ -9,6 +9,8 @@ import MfaStepPage from './pages/storefront/MfaStepPage.jsx';
 import AccountPage from './pages/storefront/AccountPage.jsx';
 import RegisterPage from './pages/storefront/RegisterPage.jsx';
 import VerifyEmailPage from './pages/storefront/VerifyEmailPage.jsx';
+import ForgotPasswordPage from './pages/storefront/ForgotPasswordPage.jsx';
+import ResetPasswordPage from './pages/storefront/ResetPasswordPage.jsx';
 import TermsPage from './pages/storefront/TermsPage.jsx';
 import PrivacyPage from './pages/storefront/PrivacyPage.jsx';
 import NotFoundPage from './pages/storefront/NotFoundPage.jsx';
@@ -46,6 +48,22 @@ export default function App({ api = defaultApi }) {
             }
           />
           <Route path="verify-email" element={<VerifyEmailPage api={api} />} />
+          <Route
+            path="forgot-password"
+            element={
+              <RedirectIfSignedIn>
+                <ForgotPasswordPage api={api} />
+              </RedirectIfSignedIn>
+            }
+          />
+          <Route
+            path="reset-password"
+            element={
+              <RedirectIfSignedIn>
+                <ResetPasswordPage api={api} />
+              </RedirectIfSignedIn>
+            }
+          />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="*" element={<NotFoundPage />} />

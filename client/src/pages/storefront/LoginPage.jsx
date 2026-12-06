@@ -138,6 +138,9 @@ export default function LoginPage({ api = defaultApi }) {
         </p>
       </form>
       <p>
+        <Link to="/forgot-password">Forgot your password?</Link>
+      </p>
+      <p>
         Do not have an account? <Link to="/register">Create one</Link>.
       </p>
     </Page>
