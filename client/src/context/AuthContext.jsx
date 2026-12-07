@@ -47,6 +47,14 @@ export function AuthProvider({ api = defaultApi, children }) {
 
   const applySession = useCallback((data) => setState(fromSessionData(data)), []);
 
+  // Asks the server again who is signed in, for example after turning two-step
+  // verification on or off (decision 87). Returns the API result.
+  const reloadSession = useCallback(async () => {
+    const result = await api.get('/auth/session');
+    if (result.ok) setState(fromSessionData(result.data));
+    return result;
+  }, [api]);
+
   // "beforeSignOut" runs just before the person is signed out, so a screen can start
   // moving to another page. signedOutOnPurpose tells the route guards not to send
   // them to /login in the meantime (decision 80).
@@ -81,13 +89,24 @@ export function AuthProvider({ api = defaultApi, children }) {
   }, [api]);
 
   const acknowledgeSignOut = useCallback(
-    () => setState((current) => (current.signedOutOnPurpose ? { ...current, signedOutOnPurpose: false } : current)),
+    () =>
+      setState((current) =>
+        current.signedOutOnPurpose ? { ...current, signedOutOnPurpose: false } : current
+      ),
     []
   );
 
   const value = useMemo(
-    () => ({ ...state, applySession, logout, logoutAll, markSignedOut, acknowledgeSignOut }),
-    [state, applySession, logout, logoutAll, markSignedOut, acknowledgeSignOut]
+    () => ({
+      ...state,
+      applySession,
+      reloadSession,
+      logout,
+      logoutAll,
+      markSignedOut,
+      acknowledgeSignOut,
+    }),
+    [state, applySession, reloadSession, logout, logoutAll, markSignedOut, acknowledgeSignOut]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

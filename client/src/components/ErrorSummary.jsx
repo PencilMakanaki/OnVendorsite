@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 // "errors" is a list of { id, message }, where id is the id of the field.
 // "focusSignal" is a number the form raises each time the person presses submit,
 // so the summary takes focus only then, and never on first load (decision 67).
 export default function ErrorSummary({ errors, focusSignal = 0, title = 'There is a problem' }) {
   const ref = useRef(null);
+  const titleId = useId();
 
   useEffect(() => {
     if (focusSignal > 0 && ref.current) ref.current.focus();
@@ -15,14 +16,8 @@ export default function ErrorSummary({ errors, focusSignal = 0, title = 'There i
   if (errors.length === 0) return null;
 
   return (
-    <div
-      ref={ref}
-      tabIndex={-1}
-      role="alert"
-      aria-labelledby="error-summary-title"
-      className="error-summary"
-    >
-      <h2 id="error-summary-title" className="error-summary__title">
+    <div ref={ref} tabIndex={-1} role="alert" aria-labelledby={titleId} className="error-summary">
+      <h2 id={titleId} className="error-summary__title">
         {title}
       </h2>
       <ul className="error-summary__list">

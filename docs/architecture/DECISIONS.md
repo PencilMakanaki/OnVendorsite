@@ -498,3 +498,26 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     decision.
 86. **Home page:** a short honest welcome that says nothing can be bought yet, with a
     link to About Us and, for signed-out visitors only, a link to create an account.
+
+## Approved 7 December 2026 (sub-step 5b: customer two-step verification)
+
+87. **Security page:** /account/security, for signed-in people only, linked from the account
+    page ("Manage two-step verification"). It reads whether two-step verification is on from
+    the session and re-reads the session after every change, so the account page is right
+    at once.
+88. **Turning it on:** three steps. (1) A button asks the server for a key. (2) The page
+    shows the key as plain text in groups of four, an authenticator setup link, and a field
+    for the 6-digit code. Typing the key is the path tested with Google Authenticator and
+    the one a blind person would use. There is no QR code: the server draws none, and
+    drawing one in the browser would need a new library (open item). (3) After a correct
+    code the 10 recovery codes are shown once, in page memory only, with a Copy button that
+    explains itself if copying fails. The person must tick "I have saved my recovery codes"
+    before continuing. The key is discarded after turning on or cancelling.
+89. **Side effects said out loud:** before turning it on, the page says every other device
+    is logged out. Before turning it off, the same. Because the server accepts each code
+    once, the page tells people to wait for a fresh code after using one.
+90. **Turning off and new recovery codes:** each is its own small form needing the password
+    and a current code, as the server requires. A wrong password or code gets one generic
+    message, and a wait from the server is shown as a countdown with the button held.
+91. **Unique summary headings:** ErrorSummary uses a generated id for its heading, because
+    more than one form with a summary can be on a page.

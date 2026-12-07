@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import Page from '../../components/Page.jsx';
 import Alert from '../../components/Alert.jsx';
 import Button from '../../components/Button.jsx';
@@ -40,6 +40,9 @@ export default function AccountPage() {
         <dt>Two-step verification</dt>
         <dd>{mfa?.enrolled ? 'On' : 'Off'}</dd>
       </dl>
+      <p>
+        <Link to="/account/security">Manage two-step verification</Link>
+      </p>
       <h2>Sign out</h2>
       <div className="form-actions">
         <Button variant="secondary" busy={busy} onClick={handleLogout}>

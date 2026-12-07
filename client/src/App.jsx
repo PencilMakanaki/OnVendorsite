@@ -8,6 +8,7 @@ import AboutPage from './pages/storefront/AboutPage.jsx';
 import LoginPage from './pages/storefront/LoginPage.jsx';
 import MfaStepPage from './pages/storefront/MfaStepPage.jsx';
 import AccountPage from './pages/storefront/AccountPage.jsx';
+import SecurityPage from './pages/storefront/SecurityPage.jsx';
 import RegisterPage from './pages/storefront/RegisterPage.jsx';
 import VerifyEmailPage from './pages/storefront/VerifyEmailPage.jsx';
 import ForgotPasswordPage from './pages/storefront/ForgotPasswordPage.jsx';
@@ -38,6 +39,14 @@ export default function App({ api = defaultApi }) {
             element={
               <RequireSignedIn>
                 <AccountPage />
+              </RequireSignedIn>
+            }
+          />
+          <Route
+            path="account/security"
+            element={
+              <RequireSignedIn>
+                <SecurityPage api={api} />
               </RequireSignedIn>
             }
           />

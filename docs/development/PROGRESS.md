@@ -452,7 +452,7 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   untested (no real email provider exists yet).
 
   ### About Us and the home page
-  
+
 - Built (decisions 84 to 86): /about with the approved text from Part 24 of the
   blueprint, stored in client/src/content/about-content.js. One h1, h2 for Our
   Mission, Our Vision, What We Do, Our Values and Our Commitment, h3 for the five
@@ -473,3 +473,28 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 - Not verified: any screen reader (NVDA is to be installed for the final pass), other
   browsers, and rendered colour contrast. Company contact details, the final policy and
   the final terms are still to be supplied (decision 75).
+
+### Sub-step 5b: customer two-step verification
+
+- Built (decisions 87 to 91): /account/security, linked from the account page; the
+  three-step turn-on flow (the key shown as plain text in groups of four with an
+  authenticator setup link, a code field, then the 10 recovery codes shown once with a
+  Copy button and a required "I have saved my recovery codes" box); forms for new
+  recovery codes and for turning it off, each needing the password and a current code;
+  the auth provider's reloadSession; and unique heading ids in ErrorSummary. The side
+  effects (other devices logged out, each code usable once) are stated on the page.
+- Test result (7 December 2026): 266 client tests passed in 31 files (35 new: 7
+  RecoveryCodes, 7 PasswordCodeForm, 11 setup, 10 manage). The production build
+  succeeds.
+- Manual check in Chrome on 7 December 2026 with a real authenticator app on the
+  owner's phone (the app was not named in the report), reported as passing for every
+  numbered point and at 200% zoom: setting up with the key typed by hand, turning it on,
+  the recovery codes and the saved-codes box, another device logged out, logging in and
+  entering a code at the verification page for the first time in a browser, a wrong
+  code, logging in with a recovery code and the same code refused a second time, new
+  recovery codes, and turning it off. The test account was deleted afterwards.
+- Closes items listed as unverified in Phase 4: the MFA second step, recovery-code
+  login, regenerating and disabling are now seen working in a browser for customers.
+- Not verified: QR scanning (the server draws no QR image, open item), authenticator
+  apps other than the one used, a screen reader (NVDA is to be installed for the final
+  pass), other browsers, and rendered colour contrast.
