@@ -498,3 +498,16 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 - Not verified: QR scanning (the server draws no QR image, open item), authenticator
   apps other than the one used, a screen reader (NVDA is to be installed for the final
   pass), other browsers, and rendered colour contrast.
+
+### Palette: terracotta
+
+- The owner chose the terracotta sample palette on 8 December 2026 and it is now in
+  client/src/styles/tokens.css. The three sample palette files and their test were
+  deleted. All 15 contrast pairs are checked by tokens.test.js on the real file (266
+  client tests pass in 31 files, 10 December 2026), and the production build succeeds.
+- A proposed rename to V-City Mall and a VCT monogram logo were cancelled on 8 December
+  2026 because the owner learned "V-City" is already trademarked (decision 92). The name
+  stays OnVendorsite. A trademark search for "OnVendorsite" is recommended before any
+  domain or branding is paid for.
+- Not verified: how the terracotta palette looks in a browser (not yet reported), the
+  rendered contrast, and any screen reader.
