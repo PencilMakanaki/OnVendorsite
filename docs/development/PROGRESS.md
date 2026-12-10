@@ -511,3 +511,16 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   domain or branding is paid for.
 - Not verified: how the terracotta palette looks in a browser (not yet reported), the
   rendered contrast, and any screen reader.
+
+### Screen reader pass, round 1 (NVDA)
+
+- Tested by the owner on 11 December 2026 with NVDA (from nvaccess.org, version not
+  reported) in Chrome: the home page (page title, skip link, headings, landmarks) and the
+  register page (heading read after navigation, field labels, hints and required state,
+  the two checkboxes, the empty-form error summary and its links moving focus to the
+  fields). The owner reported all nine steps as passing. The wording NVDA spoke was not
+  reported, so these are pass reports and not recorded transcripts.
+- Not verified: pages not yet tested (login, verify email, forgot and reset password,
+  account, security, About Us, legal pages), other screen readers (JAWS, VoiceOver on
+  iPhone and Mac, TalkBack on Android), other browsers, mobile use, and the look of the
+  terracotta palette in a browser.
