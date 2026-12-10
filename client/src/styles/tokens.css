@@ -1,16 +1,16 @@
 :root {
   --color-bg: #ffffff;
-  --color-surface: #f6f7f9;
-  --color-text: #1a1d23;
-  --color-text-muted: #4a5160;
-  --color-primary: #0b5cad;
-  --color-primary-hover: #084a8c;
+  --color-surface: #faf6f2;
+  --color-text: #241a14;
+  --color-text-muted: #5a4a40;
+  --color-primary: #a2430b;
+  --color-primary-hover: #7f3408;
   --color-text-on-primary: #ffffff;
   --color-error: #b3261e;
   --color-success: #1b6e2f;
-  --color-border: #6b7280;
-  --color-border-subtle: #d5d9e0;
-  --color-focus: #1a1d23;
+  --color-border: #78685c;
+  --color-border-subtle: #e3d8cf;
+  --color-focus: #241a14;
 
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --text-sm: 0.875rem;

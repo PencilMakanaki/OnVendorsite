@@ -521,3 +521,11 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     message, and a wait from the server is shown as a countdown with the button held.
 91. **Unique summary headings:** ErrorSummary uses a generated id for its heading, because
     more than one form with a summary can be on a page.
+
+## 8 December 2026 (name and logo on hold)
+
+92. **Name and logo on hold:** the owner was told that "V-City" is already trademarked, so the
+    rename to V-City Mall and the VCT monogram logo are cancelled until further notice. The
+    marketplace stays OnVendorsite everywhere, and no logo is added. Nothing else in the code
+    depends on the name. A trademark search for "OnVendorsite" is recommended before any domain
+    is bought or any branding is made.
