@@ -524,3 +524,16 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   account, security, About Us, legal pages), other screen readers (JAWS, VoiceOver on
   iPhone and Mac, TalkBack on Android), other browsers, mobile use, and the look of the
   terracotta palette in a browser.
+
+### Screen reader pass, round 2 (NVDA)
+
+- Tested by the owner on 11 December 2026 with NVDA in Chrome: the login page (title,
+  heading, field labels, show password, the empty-form error summary, the wrong-password
+  error), the lock countdown (including the spoken updates and the held Log in button),
+  the account page (headings, how the details are read, the Manage link) and logging out
+  to the home page. The owner reported "everything pass". The wording NVDA spoke was not
+  reported, so these are pass reports and not recorded transcripts. The cleanup afterwards
+  showed the lock counters had been cleared by the successful login.
+- Not verified: the verify email, forgot and reset password, About Us, legal, security and
+  second-step pages with a screen reader; other screen readers; other browsers; mobile use;
+  and the look of the terracotta palette in a browser (not yet reported).
