@@ -537,3 +537,17 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 - Not verified: the verify email, forgot and reset password, About Us, legal, security and
   second-step pages with a screen reader; other screen readers; other browsers; mobile use;
   and the look of the terracotta palette in a browser (not yet reported).
+
+### Screen reader pass, round 3 (NVDA)
+
+- Tested by the owner on 12 December 2026 with NVDA in Chrome: the verify email page
+  (heading, prefilled email, code field and hint, the new-code countdown and its spoken
+  updates, a wrong code, the success page), forgot and reset password (headings, fields,
+  a mismatched confirmation, the success page and its message), the About Us page
+  (heading levels, the values read as terms and descriptions) and a draft legal page. The
+  owner reported everything as passing. The wording NVDA spoke was not reported, so these
+  are pass reports and not recorded transcripts.
+- Not verified: the security page and the second login step with a screen reader (round 4),
+  other screen readers (JAWS, VoiceOver on iPhone and Mac, TalkBack on Android), other
+  browsers, mobile use, and the look of the terracotta palette in a browser (not yet
+  reported).
