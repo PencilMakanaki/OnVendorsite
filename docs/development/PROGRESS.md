@@ -551,3 +551,20 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   other screen readers (JAWS, VoiceOver on iPhone and Mac, TalkBack on Android), other
   browsers, mobile use, and the look of the terracotta palette in a browser (not yet
   reported).
+
+### Screen reader pass, round 4 (NVDA) and the palette check
+
+- Round 4, reported by the owner on 17 December 2026 as done and passing: the security page
+  and the second login step with NVDA in Chrome (the heading and the warning about other
+  devices, the setup key read aloud, a wrong code, the recovery code list and the Copy
+  button, the saved-codes box, logging in with a code and with a recovery code, the two
+  named regions for new codes and turning it off, and turning it off). The wording NVDA
+  spoke was not reported, in particular for the setup key (step 3), the recovery list (step
+  5) and the copy confirmation (step 6). Whether a blind person can type the key into an
+  authenticator app by ear is therefore reported as working but not recorded.
+- The owner confirmed on 17 December 2026 that everything looks fine in the terracotta
+  palette on /register (empty submit), /login and /about, in the Tab focus outline and at
+  200% zoom.
+- The NVDA pass on the storefront is complete for NVDA and Chrome only.
+- Not verified: other screen readers (JAWS, VoiceOver on iPhone and Mac, TalkBack on
+  Android), other browsers, mobile use, and real-world use by a blind customer.
