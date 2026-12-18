@@ -1,0 +1,18 @@
+// The actions the system can record. Adding one is a deliberate change, so a typo cannot
+// quietly create a record nobody searches for.
+export const AUDIT_ACTIONS = Object.freeze([
+  'application.created',
+  'application.submitted',
+  'application.withdrawn',
+  'application.assigned',
+  'application.report_submitted',
+  'application.approved',
+  'application.changes_requested',
+  'application.rejected',
+  'document.uploaded',
+  'document.viewed',
+  'document.deleted',
+  'sensitive.revealed',
+]);
+
+export const AUDIT_TARGET_TYPES = Object.freeze(['application', 'document', 'user', 'system']);

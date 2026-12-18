@@ -568,3 +568,19 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 - The NVDA pass on the storefront is complete for NVDA and Chrome only.
 - Not verified: other screen readers (JAWS, VoiceOver on iPhone and Mac, TalkBack on
   Android), other browsers, mobile use, and real-world use by a blind customer.
+
+## Phase 6: vendor registration and verification (in progress)
+
+### 6.1a: encryption keys, field encryption and the audit log
+
+- Built (decisions 93 to 101): two new keys, DATA_ENCRYPTION_KEY and DOCUMENT_ENCRYPTION_KEY
+  (every key must differ from every other secret, checked at start-up); field encryption
+  (AES-256-GCM, a random value per field, bound to the record and field, with masking); and
+  an append-only audit log with a fixed list of actions, detail names that look like secrets
+  refused, and IP addresses stored only as keyed hashes.
+- Test result (18 December 2026): 269 server tests passed in 22 files (19 new: 9 field
+  encryption, 10 audit log). The tests confirm the audit log refuses every update and delete
+  route in our code, including re-saving a loaded record.
+- Not verified: protection against the raw database driver (database-level control comes with
+  production access control), key rotation (none yet), and whether a failed audit write
+  really stops a sensitive action, because nothing calls the audit log yet.

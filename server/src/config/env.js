@@ -31,16 +31,18 @@ function readCodeSecret() {
   return secret;
 }
 
-// The key that encrypts stored MFA secrets: exactly 32 bytes, written as base64.
-function readMfaKey(codeSecret) {
-  const raw = requireSetting('MFA_ENCRYPTION_KEY');
+// Keys that encrypt stored data: exactly 32 bytes written as base64. Every key must
+// differ from every other secret, so losing one never exposes the others.
+function readKey(name, usedValues) {
+  const raw = requireSetting(name);
   const key = Buffer.from(raw, 'base64');
   if (raw.startsWith('replace-me') || key.length !== 32) {
-    throw new Error('MFA_ENCRYPTION_KEY must be 32 random bytes written as base64.');
+    throw new Error(`${name} must be 32 random bytes written as base64.`);
   }
-  if (raw === codeSecret) {
-    throw new Error('MFA_ENCRYPTION_KEY must not be the same value as CODE_HMAC_SECRET.');
+  if (usedValues.includes(raw)) {
+    throw new Error(`${name} must not be the same value as another secret.`);
   }
+  usedValues.push(raw);
   return key;
 }
 
@@ -92,13 +94,16 @@ function readTrustProxy(nodeEnv) {
 
 const nodeEnv = process.env.NODE_ENV || 'development';
 const codeHmacSecret = readCodeSecret();
+const usedSecrets = [codeHmacSecret];
 
 export const env = {
   nodeEnv,
   port: readPort(),
   mongodbUri: requireSetting('MONGODB_URI'),
   codeHmacSecret,
-  mfaEncryptionKey: readMfaKey(codeHmacSecret),
+  mfaEncryptionKey: readKey('MFA_ENCRYPTION_KEY', usedSecrets),
+  dataEncryptionKey: readKey('DATA_ENCRYPTION_KEY', usedSecrets),
+  documentEncryptionKey: readKey('DOCUMENT_ENCRYPTION_KEY', usedSecrets),
   emailProvider: readEmailProvider(nodeEnv),
   portalOrigins: parsePortalOrigins(process.env, nodeEnv),
   cookieSecure: nodeEnv === 'production',

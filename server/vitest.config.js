@@ -23,6 +23,8 @@ export default defineConfig({
       MONGODB_URI: testUri,
       CODE_HMAC_SECRET: 'test-only-secret-never-used-outside-automated-tests-0123456789',
       MFA_ENCRYPTION_KEY: Buffer.from('test-only-mfa-key-32-bytes-long!').toString('base64'),
+      DATA_ENCRYPTION_KEY: Buffer.from('test-only-data-key-32-bytes-long').toString('base64'),
+      DOCUMENT_ENCRYPTION_KEY: Buffer.from('test-only-doc-key-32-bytes-long!').toString('base64'),
       EMAIL_PROVIDER: 'memory',
       RATE_LIMIT_LOGIN_MAX: '100000',
       RATE_LIMIT_REGISTER_MAX: '100000',

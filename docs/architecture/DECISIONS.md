@@ -529,3 +529,55 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     marketplace stays OnVendorsite everywhere, and no logo is added. Nothing else in the code
     depends on the name. A trademark search for "OnVendorsite" is recommended before any domain
     is bought or any branding is made.
+
+## Approved 17 December 2026 (Phase 6: vendor registration and verification)
+
+93. **Scope and flow:** a vendor first creates an account (role vendor, email verified), then
+    fills in an application in sections, saved as a draft at any time, then submits. The
+    account cannot sell until the application is approved (Phase 7 enforces that). The
+    application holds what Part 7.2 of the blueprint lists: personal details, business
+    details, bank details, two guarantors and the documents. Status path: draft, submitted,
+    automated checks, awaiting assignment, assigned, agent report, then approved, changes
+    requested or rejected, every step recorded in an append-only history. Reapplying after a
+    rejection is allowed, and staff see the earlier history. Not in this phase: ID or CAC
+    lookup services, bank account verification (Phase 10), virus scanning of uploads (an open
+    risk) and the reviewer screens (Phases 11, 14 and 15).
+94. **Documents:** private, never public links. Only our API serves them, after a permission
+    check, and every view is audited. Each file is encrypted before it is stored, with
+    DOCUMENT_ENCRYPTION_KEY (AES-256-GCM, a random value per file, the storage key bound in as
+    authenticated data). A storage adapter starts with an encrypted local folder
+    (server/storage/documents, ignored by Git). The real provider is chosen at deployment
+    (Cloudinary, named in the blueprint, is to be checked for private delivery and prices).
+    Accepted: JPEG, PNG and PDF, checked by content and not by name, at most 8 MB each and 12
+    files per application (starting values). HEIC photos are not accepted at first. There is
+    no key rotation yet (open item).
+95. **Sensitive fields:** the bank account number, the ID number and each guarantor's phone
+    and address are encrypted in the database with DATA_ENCRYPTION_KEY, each bound to its
+    record and field. Reviewers see them masked. The full value needs permission and is
+    audited.
+96. **Audit log:** an append-only collection recording who did what, when and to which
+    record, with a few small details. Our code refuses every update and delete (the raw
+    database driver bypasses this, so database-level protection comes with production access
+    control). IP addresses are stored only as keyed hashes. Detail names that look sensitive
+    are refused. If an audit record cannot be written, the sensitive action it describes does
+    not happen.
+97. **Automated checks:** all required fields and files present, each file's real type and
+    size, the ID not expired, and the two guarantors different from each other and from the
+    applicant. No automatic reading of ID cards and no lookups in government databases.
+98. **Review workflow (server only in this phase):** staff assign an agent, the agent submits
+    a report, staff or an admin decide. Agents see only cases assigned to them and approve
+    nothing. New permissions: applications.view and applications.assign. The existing
+    vendors.approve covers the decision. Tested through the API and small helper scripts.
+99. **Retention and consent:** how long documents of rejected or withdrawn applications are
+    kept is a setting with no default deletion until a lawyer decides (Nigeria Data
+    Protection Act), an open item. The consent and vendor agreement texts are drafts marked
+    not final legal text.
+100. **Vendor portal:** a second Vite entry on port 5174, with its own origin in
+    ORIGINS_VENDOR, sharing our components and API client. Account screens that both portals
+    need are extracted, not copied. Built in 6.5.
+101. **Build order and categories:** 6.1 foundations (6.1a keys, field encryption and audit
+    log; 6.1b private storage and vendor categories), 6.2 vendor accounts and drafts, 6.3
+    document upload, checks and submitting, 6.4 review workflow API, 6.5 vendor portal screens,
+    6.6 by-hand check and an NVDA pass. Fourteen categories are seeded from the blueprint's
+    examples. "Other configurable categories" in the blueprint means categories are editable,
+    not a category of its own. Admin editing comes in the Admin phase.
