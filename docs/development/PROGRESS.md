@@ -584,3 +584,22 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 - Not verified: protection against the raw database driver (database-level control comes with
   production access control), key rotation (none yet), and whether a failed audit write
   really stops a sensitive action, because nothing calls the audit log yet.
+
+### 6.1b: private document vault and vendor categories
+
+- Built (decisions 94 and 101): a local encrypted document vault (AES-256-GCM, a random value
+  per file, the storage key bound in as authenticated data, random 32-character storage keys,
+  files written under a temporary name and renamed, never overwritten, the vault folder
+  server/storage/ ignored by Git and checked with git check-ignore); getDocumentVault(),
+  which gives tests a folder in the system temp area; and a Category model (slug, name,
+  parent, active, sort order) with the 14 default categories from the blueprint, an
+  idempotent seed that never undoes an admin's edits, and the command npm run
+  categories:seed.
+- Test result (18 December 2026): 289 server tests passed in 24 files (20 new: 13 vault, 7
+  categories). One earlier test run printed nothing at all and the next printed the full
+  result, and the cause is not known. The seed command was run by hand once against the
+  development database and added 14 categories. A second run adding none is covered by the
+  automated tests.
+- Not verified: the vault's wiring in getDocumentVault() (the tests build their own vault),
+  the real vault folder on disk, key rotation (none yet), and anything about file types or
+  sizes, which belong to 6.3.
