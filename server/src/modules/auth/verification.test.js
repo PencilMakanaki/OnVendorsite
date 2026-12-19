@@ -251,7 +251,7 @@ describe('email verification', () => {
       firstName: 'Vee',
       lastName: 'Ndu',
       passwordHash: 'not-a-real-hash',
-      role: 'vendor',
+      role: 'agent',
       status: 'pending_verification',
     });
     await sendEmailVerificationCode(vendor);

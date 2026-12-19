@@ -2,6 +2,7 @@ import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import mongoose from 'mongoose';
 import { env } from '../../config/env.js';
 import { User } from '../users/user.model.js';
+import { SELF_REGISTERED_ROLES } from '../users/user.constants.js';
 import { VerificationCode } from './verification-code.model.js';
 import { sendVerificationCodeEmail } from '../notifications/notifications.service.js';
 
@@ -70,11 +71,12 @@ export async function sendEmailVerificationCode(user) {
   return { sent: true };
 }
 
-// Only customers waiting for verification can be activated this way.
+// Only customers and vendors waiting for verification can be activated this way
+// (decision 102). Admin, staff and agent accounts arrive by invitation and never use it.
 export async function resendEmailVerification({ email }) {
   const user = await User.findOne({
     email,
-    role: 'customer',
+    role: { $in: SELF_REGISTERED_ROLES },
     status: 'pending_verification',
     emailVerifiedAt: null,
   });
@@ -87,7 +89,7 @@ export async function verifyEmailCode({ email, code }) {
   const user = await User.findOne({ email });
   if (
     !user ||
-    user.role !== 'customer' ||
+    !SELF_REGISTERED_ROLES.includes(user.role) ||
     user.status !== 'pending_verification' ||
     user.emailVerifiedAt
   ) {
@@ -131,7 +133,7 @@ export async function verifyEmailCode({ email, code }) {
       if (marked.modifiedCount !== 1) throw new NotVerified();
 
       const activated = await User.updateOne(
-        { _id: user._id, role: 'customer', status: 'pending_verification' },
+        { _id: user._id, role: { $in: SELF_REGISTERED_ROLES }, status: 'pending_verification' },
         { $set: { status: 'active', emailVerifiedAt: now } },
         { session }
       );

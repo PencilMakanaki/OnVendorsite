@@ -580,4 +580,48 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     document upload, checks and submitting, 6.4 review workflow API, 6.5 vendor portal screens,
     6.6 by-hand check and an NVDA pass. Fourteen categories are seeded from the blueprint's
     examples. "Other configurable categories" in the blueprint means categories are editable,
-    not a category of its own. Admin editing comes in the Admin phase.
+    not a category of its own. Admin editing comes in the Admin phase.## Approved 18 December 2026 (6.2: vendor accounts and application drafts)
+
+102. **Vendor accounts (amends decision 21):** POST /api/v1/vendor/register is public and takes
+    the same fields as customer registration, with the same neutral answer for duplicates and
+    its own rate-limit counter (same limits). It creates an account with role vendor, pending
+    verification. Email verification now activates customers and vendors only
+    (SELF_REGISTERED_ROLES), and never admin, staff or agent accounts, which arrive only by
+    invitation. Riders join the list in Phase 12 by a new decision. Login's "please verify your
+    email" message follows the same list. A verified vendor can log in at the vendor portal but
+    cannot sell until the application is approved (Phase 7 enforces that).
+103. **One live application:** a vendor has at most one live application (a unique partial index
+    on a live flag set from the status). Statuses: draft, awaiting_assignment, assigned,
+    report_received, changes_requested, approved, rejected, withdrawn. The application can be
+    edited only in draft and changes_requested. Live means any status except rejected and
+    withdrawn. After a rejection or withdrawal a new application can start, linked to the earlier
+    one (previousApplicationId). Approved blocks a new one. The application is always found
+    through the signed-in vendor's own id and never through an id in the request, so there are
+    no application ids in the vendor URLs.
+104. **Sections and saving:** personal, business, bank and guarantors are saved separately with
+    strict validation (unknown fields refused). Drafts may be partial, and completeness is
+    checked at submit (6.3). Saving a section replaces its non-sensitive fields with exactly what
+    was sent (an omitted field is cleared) and leaves a sensitive field unchanged unless it is
+    typed again. Two sections never overwrite each other. Saving the same section from two
+    browser tabs means the last save wins.
+105. **Sensitive fields:** the ID number, the bank account number and each guarantor's phone and
+    address are encrypted with DATA_ENCRYPTION_KEY, bound to the application and field. The API
+    never returns them: it returns whether each is provided and, for the ID number, the bank
+    account number and the guarantor phones, the last four characters (only when the value is
+    long enough). Addresses show only that they are provided. The applicant's own phone, home
+    address and business address are stored as plain text.
+106. **Formats checked:** a bank account number is exactly 10 digits (believed to be the standard
+    Nigerian format, to be confirmed with Paystack in Phase 10); GPS coordinates are range-checked
+    only; the CAC number, TIN and ID number are checked for length and allowed characters only,
+    because their exact formats are not known here; ID types are national_id, voters_card,
+    drivers_licence and international_passport, and business registration types are
+    business_name, limited_company, partnership, incorporated_trustees and other (both lists are
+    assumptions that can be changed); the bank name is free text until Phase 10, when Paystack's
+    bank list is used.
+107. **Audit and transactions:** a new draft and its audit record are written in one database
+    transaction, so if the audit record fails the draft is not created. recordAudit gains an
+    optional database session. Saving a section is not audited, because the applicant is editing
+    their own draft. Submitting, viewing documents and decisions are audited in later steps.
+108. **Public categories:** GET /api/v1/public/categories returns only active categories, sorted
+    by sortOrder, with no sign-in, and may be cached for five minutes.
+

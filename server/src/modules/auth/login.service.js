@@ -1,5 +1,5 @@
 import { User } from '../users/user.model.js';
-import { ROLES_REQUIRING_MFA } from '../users/user.constants.js';
+import { ROLES_REQUIRING_MFA, SELF_REGISTERED_ROLES } from '../users/user.constants.js';
 import { hashPassword, verifyPassword, needsRehash } from './password.service.js';
 import { createSession } from './session.service.js';
 import { PORTAL_ROLE } from '../../config/portals.js';
@@ -22,7 +22,7 @@ export async function loginUser({ email, password, portal, userAgent, ip }) {
   if (user.role !== PORTAL_ROLE[portal]) return { ok: false, reason: 'invalid_credentials' };
 
   // Only said after the password has been proven correct.
-  if (user.role === 'customer' && user.status === 'pending_verification') {
+  if (SELF_REGISTERED_ROLES.includes(user.role) && user.status === 'pending_verification') {
     return { ok: false, reason: 'email_not_verified' };
   }
   if (user.status !== 'active') return { ok: false, reason: 'invalid_credentials' };

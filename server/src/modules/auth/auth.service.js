@@ -35,7 +35,9 @@ async function notifyExistingOwner(email) {
   await sendRegistrationNoticeEmail({ to: owner.email, firstName: owner.firstName });
 }
 
-export async function registerCustomer(input) {
+// Customers and vendors register the same way (decision 102). The role is fixed by the
+// caller and never comes from the request.
+async function registerAccount(input, role) {
   // Hash first, always, so new and duplicate registrations take similar time.
   const passwordHash = await hashPassword(input.password);
   const now = new Date();
@@ -48,7 +50,7 @@ export async function registerCustomer(input) {
       email: input.email,
       phone: input.phone,
       passwordHash,
-      role: 'customer',
+      role,
       status: 'pending_verification',
       passwordChangedAt: now,
       termsAcceptedAt: now,
@@ -64,3 +66,6 @@ export async function registerCustomer(input) {
   await safely('Verification email', () => sendEmailVerificationCode(user));
   return { created: true, userId: user._id };
 }
+
+export const registerCustomer = (input) => registerAccount(input, 'customer');
+export const registerVendor = (input) => registerAccount(input, 'vendor');

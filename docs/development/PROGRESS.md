@@ -603,3 +603,19 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 - Not verified: the vault's wiring in getDocumentVault() (the tests build their own vault),
   the real vault folder on disk, key rotation (none yet), and anything about file types or
   sizes, which belong to 6.3.
+
+### 6.2a: vendor accounts
+
+- Built (decision 102, amending decision 21): POST /api/v1/vendor/register with the same fields,
+  neutral duplicate answer and limits as customer registration but its own rate-limit counter;
+  the role is fixed by the server; SELF_REGISTERED_ROLES (customer and vendor) now decides who
+  email verification and the "please verify your email" login message apply to, and admin,
+  staff and agent accounts can never be activated that way.
+- Test result (19 December 2026): 299 server tests passed in 25 files (10 new vendor
+  registration tests). One existing test was changed: the "non-customers are never activated"
+  test now uses an agent, because vendors verify.
+- A first attempt used sed edits, and a sed replacement removed two lines of app.js, so 11
+  suites could not load (112 tests ran, all passed). App.js and verification.service.js were
+  replaced whole, and edits to existing files are now given as whole files.
+- Not verified: a vendor logging in by hand at the vendor portal (there is no vendor portal
+  yet, only the API), and what Phase 7 will do to stop an unapproved vendor from selling.
