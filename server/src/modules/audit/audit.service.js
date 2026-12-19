@@ -40,8 +40,9 @@ function cleanDetails(details) {
 }
 
 // "actor" is the user doing the thing, or null when the system does it. If this throws, the
-// caller must not carry on with the sensitive action (decision 96).
-export async function recordAudit({ actor = null, action, targetType, targetId, details, ip }) {
+// caller must not carry on with the sensitive action (decision 96). Pass "session" to write
+// the record inside a database transaction, so a failed record undoes the action (decision 107).
+export async function recordAudit({ actor = null, action, targetType, targetId, details, ip, session }) {
   if (!AUDIT_ACTIONS.includes(action)) throw new Error(`Unknown audit action "${action}".`);
   if (!AUDIT_TARGET_TYPES.includes(targetType)) {
     throw new Error(`Unknown audit target type "${targetType}".`);
@@ -50,13 +51,19 @@ export async function recordAudit({ actor = null, action, targetType, targetId, 
     throw new Error('An audit record needs a target id.');
   }
 
-  return AuditLog.create({
-    action,
-    actorId: actor?._id,
-    actorRole: actor?.role,
-    targetType,
-    targetId: String(targetId),
-    details: cleanDetails(details),
-    ipHash: ip ? hashIp(ip) : undefined,
-  });
+  const [record] = await AuditLog.create(
+    [
+      {
+        action,
+        actorId: actor?._id,
+        actorRole: actor?.role,
+        targetType,
+        targetId: String(targetId),
+        details: cleanDetails(details),
+        ipHash: ip ? hashIp(ip) : undefined,
+      },
+    ],
+    session ? { session } : undefined
+  );
+  return record;
 }

@@ -1,5 +1,10 @@
 import { Router } from 'express';
 import { register } from './vendor.controller.js';
+import { create, show, saveSectionHandler } from './application.controller.js';
+import { SECTIONS } from './application.constants.js';
+import { requirePortal } from '../../middleware/portal.js';
+import { requireAuth } from '../../middleware/require-auth.js';
+import { requireRole } from '../../middleware/authorize.js';
 import { rateLimit } from '../../middleware/rate-limit.js';
 
 export function createVendorRouter(rateLimits) {
@@ -16,6 +21,15 @@ export function createVendorRouter(rateLimits) {
     rateLimit({ action: 'vendor-register', ...rateLimits.register }),
     register
   );
+
+  // The application is always the signed-in vendor's own. There are no ids in these
+  // addresses (decision 103). Saving uses POST because CORS allows only GET and POST.
+  const guards = [requirePortal, requireAuth, requireRole('vendor')];
+  router.get('/application', ...guards, show);
+  router.post('/application', ...guards, create);
+  for (const section of SECTIONS) {
+    router.post(`/application/${section}`, ...guards, saveSectionHandler(section));
+  }
 
   return router;
 }

@@ -619,3 +619,22 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   replaced whole, and edits to existing files are now given as whole files.
 - Not verified: a vendor logging in by hand at the vendor portal (there is no vendor portal
   yet, only the API), and what Phase 7 will do to stop an unapproved vendor from selling.
+
+### 6.2b: the vendor application (drafts and sections)
+- Built (decisions 103 to 109): the Application model (status, a live flag, a unique partial
+  index allowing one live application per vendor, previousApplicationId), strict validation for
+  the four sections, encrypted storage and masked views of the ID number, bank account number
+  and guarantor phones and addresses, saving each section with one atomic update that touches
+  only that section and only while the application is draft or changes_requested, starting an
+  application with its audit record in one transaction, GET and POST /api/v1/vendor/application
+  and POST /api/v1/vendor/application/{personal,business,bank,guarantors}, and the public
+  category list GET /api/v1/public/categories (cacheable for five minutes).
+- Test result (19 December 2026): 333 server tests passed in 29 files (34 new: 5 model, 10
+  starting, 15 sections, 4 public categories). The tests confirm that a failed audit write
+  creates no draft, that two simultaneous starts create one, that protected values are encrypted
+  in the raw database and never returned, and that each vendor sees only their own application.
+- Not verified: nothing has been tried by hand (there is no vendor portal yet, only the API), the
+  indexes on the development database (checked separately), saving has no per-address rate limit
+  (open item, decision 109), a protected value can be replaced but not removed from a draft (open
+  item), the formats for the CAC number, TIN and ID number (length and characters only), and the
+  bank account number rule of 10 digits, to be confirmed with Paystack in Phase 10.

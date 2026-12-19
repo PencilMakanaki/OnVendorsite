@@ -625,3 +625,13 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
 108. **Public categories:** GET /api/v1/public/categories returns only active categories, sorted
     by sortOrder, with no sign-in, and may be cached for five minutes.
 
+109. **Details of saving (6.2b):** a blank value ("" or null) counts as not sent, and a section's
+    fields are checked strictly after blanks are removed (unknown fields refused). The guarantors
+    section takes first and second, each optional, and an omitted guarantor clears its name and
+    leaves its protected values. A protected value (ID number, bank account number, guarantor
+    phone and address) can be replaced but not removed from a draft (open item). Each section is
+    saved with a single atomic database update that only touches that section's fields, and only
+    while the application is draft or changes_requested. The category must be active. Dates are
+    YYYY-MM-DD, real, and between 2000 and 2100 (expiry is checked at submit, in 6.3). Saving
+    application fields has no per-address rate limit yet (open item). recordAudit takes an
+    optional database session.
