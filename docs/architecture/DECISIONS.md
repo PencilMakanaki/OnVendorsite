@@ -635,3 +635,53 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     YYYY-MM-DD, real, and between 2000 and 2100 (expiry is checked at submit, in 6.3). Saving
     application fields has no per-address rate limit yet (open item). recordAudit takes an
     optional database session.
+
+## Approved 20 December 2026 (6.3: documents, checks and submitting)
+
+110. **Documents:** five kinds. passport_photo (1 file, JPEG or PNG), cv (1 file, PDF only),
+    government_id (up to 2 files, front and back, JPEG, PNG or PDF), cac_certificate (1 file,
+    JPEG, PNG or PDF) and business_photo (1 to 5 files, JPEG or PNG). At most 8 MiB per file and
+    10 files in all. Word CVs and HEIC phone photos are not accepted, and the screen will say so.
+111. **Upload method:** the raw file as the request body, with content type
+    application/octet-stream and the kind in the address, one file per request. There is no
+    multipart library. Sign-in, the security token, the vendor role and the check that the
+    application is still editable all run BEFORE the body is read, and the size limit is
+    enforced by the body parser (413 PAYLOAD_TOO_LARGE).
+112. **Trusting a file:** the claimed type and any file name are ignored. The first bytes must
+    match a real JPEG, PNG or PDF (at least 64 bytes), and that format must be allowed for the
+    kind. No file name is stored at all. Only the first bytes are checked: files are not parsed,
+    repaired or scanned, and are never opened or run by the server. Virus scanning is an open
+    risk. Reviewers will receive files later with a download header and a safe type.
+113. **Storing:** the encrypted file is written to the vault first. Then one database transaction
+    checks the application is still editable, takes a slot, writes the document record and the
+    audit record. Slots (unique per application) enforce the file counts and replacement
+    atomically: single-file kinds use the kind name, multi-file kinds use kind:1, kind:2 and so
+    on. If the transaction fails the new file is deleted from the vault. Replaced and removed
+    files are deleted from the vault after the commit. If a vault delete fails, an encrypted
+    orphan file is left and logged (a cleanup job is an open item). Document ids appear in the
+    remove address, always checked against the signed-in vendor's own application (a
+    refinement of decision 103).
+114. **Limits per address:** document upload and removal 30 per 15 minutes, saving application
+    sections 120 per 15 minutes, both guesses and configurable (RATE_LIMIT_DOCUMENT_UPLOAD_MAX,
+    RATE_LIMIT_APPLICATION_SAVE_MAX). This closes the open item in decision 109.
+115. **Owner's answers:** an ID counts as expired only if its date is before today (UTC), and a
+    reviewer judges the rest. An applicant can withdraw until an agent is assigned.
+116. **Checks, submitting and history (6.3b, approved in outline):** on demand and at submit,
+    check that every required field and file is present (the whole personal, business and bank
+    sections, both guarantors in full, the GPS point and one of each required document, with
+    the TIN optional), the ID has not expired, the two guarantors differ from each other and
+    from the applicant by phone and name, no single file is used for two documents (compared
+    by the keyed hash) and the category is still active. No automatic reading of ID cards.
+    Submitting is one atomic change to awaiting_assignment with a history line and an audit
+    record, and sends a receipt email. Applicants see a list of their documents and never
+    open them. Every status change adds to a history that is never overwritten.
+
+117. **Details of uploading (6.3a):** the route order is rate limit, sign-in with the security token
+    and vendor role, a known document kind, the application loaded and checked as editable, the
+    body read (415 unless the content type is application/octet-stream, 413 above 8 MiB), then the
+    service. Inside the database transaction the application is checked again with a real write,
+    so a submit happening at the same moment conflicts with the upload and one of them retries.
+    The newest upload goes into the first free slot. Any kind of document can be removed (the
+    required ones are checked at submit). The list shows the documents of the live application,
+    or else of the most recent one, so a new draft starts empty. Documents are listed by kind,
+    size and upload time only: there is no way for an applicant to open one.

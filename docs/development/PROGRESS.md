@@ -638,3 +638,23 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   (open item, decision 109), a protected value can be replaced but not removed from a draft (open
   item), the formats for the CAC number, TIN and ID number (length and characters only), and the
   bank account number rule of 10 digits, to be confirmed with Paystack in Phase 10.
+
+### 6.3a: documents
+- Built (decisions 110 to 117): five document kinds with their limits (8 MiB, 10 files), upload
+  as the raw request body with no multipart library, file type found from the first bytes and
+  never from a claimed type or name (no file name is stored), encrypted storage in the vault
+  with a database record, slots that enforce the counts and replacement, audit records written
+  in the same transaction as the record, upload and removal limits per address (30 per 15
+  minutes) and a section-save limit (120 per 15 minutes, closing the open item in decision 109),
+  and the routes to upload, list and remove.
+- Test result (21 December 2026): 379 server tests passed in 34 files (46 new since 6.2b: 5
+  rules, 7 file type, 6 record, 17 upload, 11 list and remove). The tests confirm that nothing
+  is left behind when the audit write or the vault fails, that a late status change still wins
+  inside the transaction, that a disguised file is refused, that each vendor reaches only their
+  own files, and that an 8 MB file is refused with 413.
+- Not verified: uploading from a browser (there is no vendor portal yet), the real vault folder
+  server/storage/documents (the tests use a temporary folder), virus scanning (open risk), a
+  cleanup job for encrypted files left behind when a vault delete fails (open item), and only
+  the first bytes of a file are checked, so a damaged file with a valid start is accepted.
+- The push to GitHub failed on 20 December 2026 (no network). The commits 692b333 and this
+  one are waiting to be pushed.

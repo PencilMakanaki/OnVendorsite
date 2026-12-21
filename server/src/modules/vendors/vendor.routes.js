@@ -1,6 +1,14 @@
 import { Router } from 'express';
 import { register } from './vendor.controller.js';
 import { create, show, saveSectionHandler } from './application.controller.js';
+import {
+  listDocumentsHandler,
+  loadEditableApplication,
+  readFileBody,
+  remove,
+  requireKnownKind,
+  upload,
+} from './document.controller.js';
 import { SECTIONS } from './application.constants.js';
 import { requirePortal } from '../../middleware/portal.js';
 import { requireAuth } from '../../middleware/require-auth.js';
@@ -22,14 +30,37 @@ export function createVendorRouter(rateLimits) {
     register
   );
 
-  // The application is always the signed-in vendor's own. There are no ids in these
-  // addresses (decision 103). Saving uses POST because CORS allows only GET and POST.
+  // The application is always the signed-in vendor's own (decision 103). Saving uses POST
+  // because CORS allows only GET and POST.
   const guards = [requirePortal, requireAuth, requireRole('vendor')];
+  const saveLimit = rateLimit({ action: 'application-save', ...rateLimits.applicationSave });
+  const uploadLimit = rateLimit({ action: 'document-upload', ...rateLimits.documentUpload });
+
   router.get('/application', ...guards, show);
   router.post('/application', ...guards, create);
   for (const section of SECTIONS) {
-    router.post(`/application/${section}`, ...guards, saveSectionHandler(section));
+    router.post(`/application/${section}`, saveLimit, ...guards, saveSectionHandler(section));
   }
+
+  // Order matters: limit, sign-in, kind, editable application, and only then the file body
+  // (decision 117).
+  router.get('/application/documents', ...guards, listDocumentsHandler);
+  router.post(
+    '/application/documents/:kind',
+    uploadLimit,
+    ...guards,
+    requireKnownKind,
+    loadEditableApplication,
+    readFileBody,
+    upload
+  );
+  router.post(
+    '/application/documents/:documentId/remove',
+    uploadLimit,
+    ...guards,
+    loadEditableApplication,
+    remove
+  );
 
   return router;
 }
