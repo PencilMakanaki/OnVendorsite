@@ -45,6 +45,11 @@ const applicationSchema = new mongoose.Schema(
     withdrawnAt: Date,
     history: { type: [historySchema], default: [] },
 
+    // Who reviews it (decisions 124 and 125).
+    assignedAgentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    assignedAt: Date,
+    assignedById: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+
     personal: {
       residentialAddress: addressSchema,
       idType: { type: String, enum: [...ID_TYPES] },
@@ -81,5 +86,8 @@ applicationSchema.pre('validate', function () {
 // A vendor can have only one live application at a time (decision 103).
 applicationSchema.index({ vendorId: 1 }, { unique: true, partialFilterExpression: { live: true } });
 applicationSchema.index({ vendorId: 1, createdAt: -1 });
+// For the reviewer list and for an agent's own queue.
+applicationSchema.index({ status: 1, submittedAt: 1 });
+applicationSchema.index({ assignedAgentId: 1, status: 1 });
 
 export const Application = mongoose.model('Application', applicationSchema);

@@ -680,3 +680,27 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   not read.
 - The pushes to GitHub are still waiting (no network on 20 and 21 December). Commits 692b333,
   379dc10 and this one are waiting.
+
+## 6.4: the review workflow (API only)
+
+### 6.4a: reviewer access and assigning
+- Built (decisions 123, 124, 127 and 128): three new permissions (applications.view,
+  applications.assign, applications.reveal); the review routes under /api/v1/review (a paged list
+  of submitted applications, the detail with protected values masked exactly as the applicant
+  sees them, the list of active agents with their open cases, and assigning an agent); assigning
+  with its history line (first assignment only), audit entry in the same transaction and emails
+  to the agent and, the first time, the vendor; new indexes for the reviewer list and an agent's
+  queue.
+- Test result (22 December 2026): 440 server tests passed in 39 files (26 new: 12 access, 14
+  assigning). The tests confirm that drafts and never-submitted applications are invisible to
+  reviewers, that staff without the permission and admins without the permission are refused (no
+  admin bypass), that a failed audit write changes nothing and sends nothing, that two
+  simultaneous assignments both succeed with one vendor email, and that applicants never learn
+  who the agent is.
+- Not verified: anything by hand (staff accounts need two-step verification and agents arrive by
+  invitation, so this is checked by automated tests only until the screens exist), the emails by
+  anything but the memory provider, and what a real second assignment at the same instant does
+  beyond the one test.
+- Open item before production: permissions are stored on an account when it is created, so admin
+  accounts made before 22 December 2026 do not hold the three new permissions. A fix-up command is
+  needed.

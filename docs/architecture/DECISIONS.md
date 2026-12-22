@@ -718,3 +718,51 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
 122. **Vendor emails:** server/src/modules/vendors/vendor-notifications.js holds the receipt and the
     withdrawal emails. They contain only the first name, never a stored value. Submit and withdraw
     share the save rate limit (decision 114).
+
+## Approved 22 December 2026 (6.4: the review workflow, API only)
+
+123. **Reviewer access:** new permissions applications.view, applications.assign and
+    applications.reveal. The existing vendors.approve covers the final decision. There is no admin
+    bypass (decision 41): an admin needs the permission too. Staff and admin can list applications
+    (filtered by status, paged) and open one, with protected values masked exactly as the applicant
+    sees them. This is API only: the screens belong to Phases 11 (agent), 14 (staff) and 15 (admin).
+124. **Assigning:** POST .../assign picks an active agent. It works from awaiting_assignment, and
+    reassigning is allowed while the status is still assigned. It records the history and the audit
+    entry, emails the agent, and emails the vendor a short note that the application is being
+    reviewed, naming no one.
+125. **The agent's side:** an agent sees only applications assigned to them, and anything else is
+    answered as not found, never as forbidden. POST .../report takes a recommendation (approve,
+    request changes or reject), a checklist (guarantors contacted, documents reviewed, business
+    visited, products inspected) and notes of up to 2,000 characters, and moves the application to
+    report_received. A report cannot be edited once sent. The notes go to reviewers only and never to
+    the applicant. Agents cannot approve anything. Inspection evidence uploaded by agents is left to
+    Phase 11, with the agent screens.
+126. **The decision:** POST .../decision needs vendors.approve and works from report_received (approve,
+    request changes or reject). Staff may also reject straight from awaiting_assignment, for an
+    obvious fake, with a message and an audit entry. Request changes and reject need a message to
+    the applicant of up to 1,000 characters, which is saved, shown to the applicant and emailed.
+    A rejection clears the live flag so the vendor can reapply. Approval is recorded and emailed but
+    does not yet let the vendor sell: Phase 7 creates the real vendor profile.
+127. **Documents and revealing values:** a reviewer, or the assigned agent, can download a document.
+    The audit record is written first, and if it fails no file is sent. The file goes out as a
+    download with a safe content type, nosniff and no caching, and is never rendered by our server.
+    Revealing a full ID number, bank account number or guarantor phone or address needs
+    applications.reveal (staff and admin only, never agents), a reason from a short fixed list, and
+    is audited. Build order: 6.4a access and assigning, 6.4b the agent's side, 6.4c the decision,
+    6.4d documents and revealing. Because staff accounts need two-step verification and agents arrive
+    by invitation, this step is verified by automated tests only until the screens exist.
+
+128. **Details of reviewing (6.4a):** the routes live under /api/v1/review and are used by both the staff
+    and admin portals, because the permissions decide and not the portal. Reviewers see an application
+    only once it has been submitted (submittedAt is set), so drafts and applications withdrawn before
+    submitting stay private to the vendor, and anything else is answered as not found. The list is
+    oldest-submitted first, 20 per page (at most 50), and loads no protected values. The detail shows
+    protected values masked exactly as the applicant sees them, plus the applicant's account name, email
+    and phone, the assigned agent, the document list (no download yet) and the history with who made each
+    change. Viewing masked details is not audited, and documents and revealing values are (6.4d).
+    GET /review/agents (applications.assign) lists active agents with their open cases. Assigning needs
+    applications.assign, answers with a short summary only, writes its audit entry in the same
+    transaction, and adds a history line only on the first assignment (a reassignment changes no status,
+    so it is an audit entry only). The agent is emailed every time and the vendor only the first time.
+    Permissions are stored on an account when it is created, so admin accounts made before this change
+    do not hold the new ones (a fix-up command is an open item before production).

@@ -3,6 +3,9 @@
 export const PERMISSIONS = Object.freeze([
   'vendors.view',
   'vendors.approve',
+  'applications.view',
+  'applications.assign',
+  'applications.reveal',
   'products.manage',
   'orders.view',
   'payroll.view',

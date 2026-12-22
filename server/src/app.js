@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createInvitationsRouter } from './modules/invitations/invitation.routes.js';
 import { createVendorRouter } from './modules/vendors/vendor.routes.js';
+import { createReviewRouter } from './modules/review/review.routes.js';
 import { createPublicRouter } from './modules/catalog/category.routes.js';
 import { securityHeaders } from './middleware/security-headers.js';
 import { createCors } from './middleware/cors.js';
@@ -41,6 +42,7 @@ export function createApp(options = {}) {
   app.use('/api/v1/auth', createAuthRouter(rateLimits));
   app.use('/api/v1/invitations', createInvitationsRouter(rateLimits));
   app.use('/api/v1/vendor', createVendorRouter(rateLimits));
+  app.use('/api/v1/review', createReviewRouter());
   app.use('/api/v1/public', createPublicRouter());
 
   app.use(notFoundHandler);
