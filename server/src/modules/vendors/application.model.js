@@ -23,12 +23,27 @@ const guarantorSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Added to with $push and never overwritten (decision 121).
+const historySchema = new mongoose.Schema(
+  {
+    from: { type: String, enum: [...APPLICATION_STATUSES] },
+    to: { type: String, required: true, enum: [...APPLICATION_STATUSES] },
+    at: { type: Date, required: true },
+    byId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    byRole: { type: String },
+  },
+  { _id: false }
+);
+
 const applicationSchema = new mongoose.Schema(
   {
     vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     status: { type: String, required: true, enum: [...APPLICATION_STATUSES], default: 'draft' },
     live: { type: Boolean, default: true },
     previousApplicationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Application' },
+    submittedAt: Date,
+    withdrawnAt: Date,
+    history: { type: [historySchema], default: [] },
 
     personal: {
       residentialAddress: addressSchema,

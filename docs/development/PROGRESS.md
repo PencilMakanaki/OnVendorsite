@@ -658,3 +658,25 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   the first bytes of a file are checked, so a damaged file with a valid start is accepted.
 - The push to GitHub failed on 20 December 2026 (no network). The commits 692b333 and this
   one are waiting to be pushed.
+
+### 6.3b: the checks, submitting, withdrawing and the history
+
+- Built (decisions 118 to 122): the automated checks (GET /api/v1/vendor/application/checks:
+  every required field and document, the ID not expired, the two guarantors different from each
+  other and from the applicant, one file never used for two documents, the category still
+  active), POST .../submit (the checks run again inside the transaction, then one atomic change
+  to awaiting_assignment with a history line, an audit record and a receipt email),
+  POST .../withdraw (until an agent is assigned), GET .../history (from, to and when only), and
+  a vendor-notifications file for the two emails.
+- Test result (22 December 2026): 414 server tests passed in 37 files (35 new since 6.3a: 14
+  checks, 10 submit, 11 withdraw). The tests confirm that a failed audit write leaves the draft
+  and the history untouched, that two simultaneous submits end with exactly one winner, that
+  an application cannot be changed once submitted, and that a failed email never fails a
+  submit.
+- Not verified: anything by hand (there is no vendor portal yet, only the API), the receipt
+  email by anything but the memory provider, guarantors matched by name and phone only (a
+  different spelling or a second phone number gets past, a reviewer judges the rest), the
+  history cannot be changed by our code but direct database writes bypass it, and ID cards are
+  not read.
+- The pushes to GitHub are still waiting (no network on 20 and 21 December). Commits 692b333,
+  379dc10 and this one are waiting.

@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { register } from './vendor.controller.js';
 import { create, show, saveSectionHandler } from './application.controller.js';
+import { checksHandler } from './application-checks.controller.js';
+import { history, submit, withdraw } from './application-status.controller.js';
 import {
   listDocumentsHandler,
   loadEditableApplication,
@@ -38,6 +40,10 @@ export function createVendorRouter(rateLimits) {
 
   router.get('/application', ...guards, show);
   router.post('/application', ...guards, create);
+  router.get('/application/checks', ...guards, checksHandler);
+  router.get('/application/history', ...guards, history);
+  router.post('/application/submit', saveLimit, ...guards, submit);
+  router.post('/application/withdraw', saveLimit, ...guards, withdraw);
   for (const section of SECTIONS) {
     router.post(`/application/${section}`, saveLimit, ...guards, saveSectionHandler(section));
   }

@@ -685,3 +685,36 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     required ones are checked at submit). The list shows the documents of the live application,
     or else of the most recent one, so a new draft starts empty. Documents are listed by kind,
     size and upload time only: there is no way for an applicant to open one.
+
+118. **Automated checks (6.3b):** GET /api/v1/vendor/application/checks answers { ready, problems }
+    for the vendor's current application, whatever its status, and changes nothing. Each problem
+    has a code, section, field and a plain message that never repeats a stored value. Rules: every
+    field of the personal, business and bank sections and of both guarantors is present (the TIN
+    is optional, the GPS point is needed, an unreadable protected value counts as missing); the ID
+    is not expired (expired only if its date is before today, UTC); the two guarantors differ by
+    name and by phone number, and neither matches the applicant's account name or phone; one of
+    each required document is uploaded; no single file is used for two documents (compared by the
+    keyed hash); and the chosen category is still active. Names are compared with case, spaces and
+    accents folded, and phones as normalised numbers, so a different spelling or a second phone
+    number gets past: a reviewer judges the rest. The same checks run again inside the submit
+    transaction. ID cards are not read and nothing is looked up in government records.
+
+119. **Submitting:** POST /api/v1/vendor/application/submit. In one transaction the application (draft
+    or changes_requested) is reloaded with its protected values, the checks of decision 118 run on the
+    documents and account read inside the transaction, and if anything is missing the answer is 422
+    APPLICATION_INCOMPLETE with the problems and nothing changes. Otherwise one atomic update moves it
+    to awaiting_assignment, appends to the history and records the audit entry, together. A save,
+    upload or second submit at the same moment conflicts, and one of them is retried or refused. After
+    the commit a receipt email is sent, and a failed email is logged and never fails the submit.
+120. **Withdrawing:** POST /api/v1/vendor/application/withdraw, allowed in draft, changes_requested and
+    awaiting_assignment, that is until an agent is assigned (the owner's answer). The status becomes
+    withdrawn and the live flag is cleared, so the vendor can start a new application linked to this
+    one. The application and its documents stay (decision 99: no default deletion). A confirmation
+    email is sent.
+121. **History:** every status change from submitting onwards appends { from, to, at, byId, byRole } to
+    the application's history with $push and never overwrites it. Creating the draft is in the audit
+    log, not the history. The applicant sees GET /api/v1/vendor/application/history with from, to and
+    at only. Direct database writes bypass this, the same limit as the audit log.
+122. **Vendor emails:** server/src/modules/vendors/vendor-notifications.js holds the receipt and the
+    withdrawal emails. They contain only the first name, never a stored value. Submit and withdraw
+    share the save rate limit (decision 114).
