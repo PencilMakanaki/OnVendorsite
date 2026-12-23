@@ -722,3 +722,19 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 - Open question (decision 129): how an agent gets the guarantors' phone numbers. Decision 127 said
   agents can never reveal protected values "because they call guarantors from the documents", which
   is wrong, since the phone numbers are protected values and not printed on any document.
+
+### 6.4b part 2: the agent's report
+
+- Built (decisions 130 and 131): POST /api/v1/agent/applications/:id/report (recommendation, a
+  four-item checklist, notes of up to 2,000 characters required unless the recommendation is approve),
+  one atomic change from assigned to report_received with the report appended to reports, a history
+  line and an audit entry in the same transaction, one report per round, the agent's own not-found
+  rule, and GET /api/v1/review/applications/:id/reports for reviewers with applications.view.
+- Test result (23 December 2026): 464 server tests passed in 41 files (14 new). The tests confirm that
+  a failed audit write changes nothing, that two simultaneous reports leave exactly one, that notes
+  never reach the applicant or the audit log, that earlier rounds survive a later report, and that an
+  agent sees only their own reports.
+- Not verified: anything by hand (no agent screens yet), and no email is sent when a report arrives
+  (reviewers find reports by status, an open item). Reading reports is not audited, the same as
+  viewing masked details.
+- The five commits that were waiting were pushed on 23 December 2026 (00d6ac5..aa6a390).

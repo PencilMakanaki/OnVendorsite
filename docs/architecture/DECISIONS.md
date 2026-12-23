@@ -783,3 +783,29 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     choice, to be confirmed). The audit record of a report holds the recommendation and whether notes
     exist, never the notes. OPEN QUESTION for 6.4d: how an agent gets the guarantors' phone numbers
     (see the proposal in the owner's message of 22 December 2026). Nothing is decided yet.
+
+    ## Approved 23 December 2026 (6.4b part 2: the agent's report)
+
+130. **The report (6.4b):** POST /api/v1/agent/applications/:applicationId/report, for the role agent at the
+    agent portal. The body is strict: recommendation (approve, request_changes or reject), a checklist of
+    four required yes-or-no answers (guarantorsContacted, documentsReviewed, businessVisited,
+    productsInspected, any of which may be no) and notes of up to 2,000 characters. Notes are required for
+    request_changes and reject and optional for approve (the owner's answer). A blank value counts as not
+    sent. In one transaction an atomic update, guarded by "assigned to this agent, status assigned, live",
+    moves the application to report_received, appends the report to reports and a line to the history
+    (from, to, when, agent), and the audit record application.report_submitted is written (the
+    recommendation and whether notes exist, never the notes). Only one report is allowed per round: a
+    second one answers 409 NOT_REPORTABLE. Every case that is not this agent's gets the same not-found
+    answer as in decision 129. The success answer is the agent's detail view with their own reports. The
+    report limit is the section-save limit (decision 114). Reports are never shown to the applicant, and no
+    email is sent when one arrives (open item: reviewers find them by status).
+131. **Reviewers read reports:** GET /api/v1/review/applications/:applicationId/reports needs
+    applications.view and returns every report in the order they were made, each with the agent's name,
+    recommendation, checklist, notes and time. Earlier rounds survive a request for changes because
+    reports are only ever appended. Reading them is not audited, the same as viewing masked details
+    (decision 128).
+132. **Guarantor contact (owner approved 23 December 2026, built in the next step):** an agent may see only
+    the two guarantors' phone numbers and addresses, only on a case assigned to them with status assigned
+    (my choice, to be confirmed), with the fixed reason guarantor_contact. The audit record is written
+    before the values are shown, and if it fails nothing is shown. Agents never see the ID number or the
+    bank account number. Staff and admin keep the wider rule through applications.reveal in 6.4d.

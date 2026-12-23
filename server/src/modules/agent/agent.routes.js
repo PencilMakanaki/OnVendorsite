@@ -1,12 +1,14 @@
 import { Router } from 'express';
 import { detail, list } from './agent.controller.js';
+import { report } from './agent-report.controller.js';
 import { requirePortal } from '../../middleware/portal.js';
 import { requireAuth } from '../../middleware/require-auth.js';
 import { requireRole } from '../../middleware/authorize.js';
+import { rateLimit } from '../../middleware/rate-limit.js';
 
 // For the agent portal only. An agent is limited by role and by "assigned to me", not by a
 // permission list (decisions 123 and 129).
-export function createAgentRouter() {
+export function createAgentRouter(rateLimits) {
   const router = Router();
 
   router.use((req, res, next) => {
@@ -15,9 +17,11 @@ export function createAgentRouter() {
   });
 
   const guards = [requirePortal, requireAuth, requireRole('agent')];
+  const reportLimit = rateLimit({ action: 'agent-report', ...rateLimits.applicationSave });
 
   router.get('/applications', ...guards, list);
   router.get('/applications/:applicationId', ...guards, detail);
+  router.post('/applications/:applicationId/report', reportLimit, ...guards, report);
 
   return router;
 }

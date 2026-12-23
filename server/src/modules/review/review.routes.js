@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { agents, assign, detail, list } from './review.controller.js';
+import { reports } from './review-reports.js';
 import { requirePortal } from '../../middleware/portal.js';
 import { requireAuth } from '../../middleware/require-auth.js';
 import { requirePermission } from '../../middleware/authorize.js';
@@ -19,6 +20,12 @@ export function createReviewRouter() {
   router.get('/agents', ...guards, requirePermission('applications.assign'), agents);
   router.get('/applications', ...guards, requirePermission('applications.view'), list);
   router.get('/applications/:applicationId', ...guards, requirePermission('applications.view'), detail);
+  router.get(
+    '/applications/:applicationId/reports',
+    ...guards,
+    requirePermission('applications.view'),
+    reports
+  );
   router.post(
     '/applications/:applicationId/assign',
     ...guards,

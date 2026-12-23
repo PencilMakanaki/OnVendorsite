@@ -44,7 +44,7 @@ export function createApp(options = {}) {
   app.use('/api/v1/invitations', createInvitationsRouter(rateLimits));
   app.use('/api/v1/vendor', createVendorRouter(rateLimits));
   app.use('/api/v1/review', createReviewRouter());
-  app.use('/api/v1/agent', createAgentRouter());
+  app.use('/api/v1/agent', createAgentRouter(rateLimits));
   app.use('/api/v1/public', createPublicRouter());
 
   app.use(notFoundHandler);
