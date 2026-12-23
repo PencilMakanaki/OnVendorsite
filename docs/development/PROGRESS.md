@@ -738,3 +738,18 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   (reviewers find reports by status, an open item). Reading reports is not audited, the same as
   viewing masked details.
 - The five commits that were waiting were pushed on 23 December 2026 (00d6ac5..aa6a390).
+
+### 6.4b part 3: the guarantor contact look-up
+
+- Built (decisions 132 and 133): POST /api/v1/agent/applications/:id/guarantor-contacts. An agent gets
+  both guarantors' names, phone numbers and addresses, only on their own case while the status is
+  assigned, never the ID number or the bank account number. The audit record sensitive.revealed (the
+  reason and a count, never a value) is written before anything is returned, and if it fails nothing is
+  shown. The body must be empty, other cases get the identical not-found answer, and a case that already
+  has a report answers 409 NOT_AVAILABLE.
+- Test result (23 December 2026): 477 server tests passed in 42 files (13 new). The first run failed 8
+  tests with a MongoDB "path collision" because I asked for the guarantors object and four fields inside
+  it in one request. The audit-failure test passed in that run for the wrong reason (it expects a 500 and
+  the crash produced one), so it was re-checked after the fix.
+- Not verified: anything by hand (no agent screens yet), and the reveal for staff and admin
+  (applications.reveal) comes in 6.4d.

@@ -809,3 +809,14 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     (my choice, to be confirmed), with the fixed reason guarantor_contact. The audit record is written
     before the values are shown, and if it fails nothing is shown. Agents never see the ID number or the
     bank account number. Staff and admin keep the wider rule through applications.reveal in 6.4d.
+
+133. **Guarantor contact (decision 132 built):** POST /api/v1/agent/applications/:applicationId/guarantor-contacts,
+    for the role agent at the agent portal. It is a POST because it writes an audit record. The body must
+    be empty (anything in it is refused), and the reason guarantor_contact is implied by the route. It works
+    only on the agent's own case while the status is assigned. An own case already at report_received
+    answers 409 NOT_AVAILABLE, and every other case gets the identical not-found answer of decision 129. It
+    loads only the four protected guarantor values (never the ID number or the bank account number),
+    decrypts them, writes the audit record sensitive.revealed (details: the reason and how many values
+    existed, never a value) BEFORE answering, and answers with each guarantor's name, phone (in +234 form)
+    and address, and nothing else. A missing or unreadable value comes back as null. Every look-up is
+    audited, the answer is not cached, and the limit is the section-save limit (decision 114).
