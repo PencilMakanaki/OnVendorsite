@@ -5,6 +5,7 @@ import {
   REGISTRATION_TYPES,
   isLiveStatus,
 } from './application.constants.js';
+import { MAX_NOTES_LENGTH, RECOMMENDATIONS } from '../agent/agent.constants.js';
 
 const text = (max) => ({ type: String, trim: true, maxlength: max });
 
@@ -35,6 +36,28 @@ const historySchema = new mongoose.Schema(
   { _id: false }
 );
 
+const checklistSchema = new mongoose.Schema(
+  {
+    guarantorsContacted: { type: Boolean, required: true },
+    documentsReviewed: { type: Boolean, required: true },
+    businessVisited: { type: Boolean, required: true },
+    productsInspected: { type: Boolean, required: true },
+  },
+  { _id: false }
+);
+
+// An agent's report. Added to with $push and never overwritten (decision 129).
+const reportSchema = new mongoose.Schema(
+  {
+    agentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    recommendation: { type: String, required: true, enum: [...RECOMMENDATIONS] },
+    checklist: { type: checklistSchema, required: true },
+    notes: text(MAX_NOTES_LENGTH),
+    at: { type: Date, required: true },
+  },
+  { _id: false }
+);
+
 const applicationSchema = new mongoose.Schema(
   {
     vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -44,6 +67,7 @@ const applicationSchema = new mongoose.Schema(
     submittedAt: Date,
     withdrawnAt: Date,
     history: { type: [historySchema], default: [] },
+    reports: { type: [reportSchema], default: [] },
 
     // Who reviews it (decisions 124 and 125).
     assignedAgentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

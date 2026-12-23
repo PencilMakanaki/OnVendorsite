@@ -704,3 +704,21 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 - Open item before production: permissions are stored on an account when it is created, so admin
   accounts made before 22 December 2026 do not hold the three new permissions. A fix-up command is
   needed.
+
+### 6.4b part 1: the agent's own cases
+
+- Built (decision 129): routes under /api/v1/agent for the role agent at the agent portal only: a
+  paged list of the agent's own assigned cases (oldest assignment first) and a detail view. An
+  agent sees a case only while it is assigned to them and its status is assigned or report_received,
+  so access ends when the case is reassigned or decided, and every other case, draft or unknown id
+  gets one identical not-found answer. The detail is the reviewer's view with less: no applicant
+  email, no actors in the history, no assignment details. The Application model gained a reports
+  array (added to and never overwritten), which nothing writes to yet.
+- Test result (23 December 2026): 450 server tests passed in 40 files (10 new). One test failed first
+  because it asked for an address containing ../.. which the HTTP client rewrote into a different
+  path before sending. The test now sends the dots encoded.
+- Not verified: anything by hand (agents arrive by invitation and there are no agent screens yet), and
+  the reports array, which is untested until part 2.
+- Open question (decision 129): how an agent gets the guarantors' phone numbers. Decision 127 said
+  agents can never reveal protected values "because they call guarantors from the documents", which
+  is wrong, since the phone numbers are protected values and not printed on any document.

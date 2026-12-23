@@ -766,3 +766,20 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     so it is an audit entry only). The agent is emailed every time and the vendor only the first time.
     Permissions are stored on an account when it is created, so admin accounts made before this change
     do not hold the new ones (a fix-up command is an open item before production).
+
+129. **The agent's side (6.4b):** routes under /api/v1/agent, for the role agent at the agent portal
+    only. An agent sees an application only while it is assigned to them AND its status is assigned or
+    report_received, so access ends when the decision is made or the case is reassigned. Anything else,
+    including other agents' cases, drafts and unknown ids, is answered with the same not-found answer.
+    The list is oldest-assigned first, paged like the reviewer list, and shows the applicant's name,
+    the business name, city and state, and no protected values. The detail is the reviewer's view with
+    less: the applicant's first name, last name and phone but no email, history lines with no actors, no
+    assignment details, no earlier application id, and only the agent's own reports. Reports are kept in
+    an array on the application, added to with $push and never overwritten, so earlier rounds survive a
+    request for changes. Reports are never shown to the applicant. A report has a recommendation (approve,
+    request_changes or reject), four yes-or-no checklist items (guarantors contacted, documents reviewed,
+    business visited, products inspected) which are all required but need not be yes, and notes of up to
+    2,000 characters. Notes are required for request_changes and reject and optional for approve (my
+    choice, to be confirmed). The audit record of a report holds the recommendation and whether notes
+    exist, never the notes. OPEN QUESTION for 6.4d: how an agent gets the guarantors' phone numbers
+    (see the proposal in the owner's message of 22 December 2026). Nothing is decided yet.
