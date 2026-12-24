@@ -820,3 +820,22 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     existed, never a value) BEFORE answering, and answers with each guarantor's name, phone (in +234 form)
     and address, and nothing else. A missing or unreadable value comes back as null. Every look-up is
     audited, the answer is not cached, and the limit is the section-save limit (decision 114).
+
+134. **Details of deciding (6.4c):** POST /api/v1/review/applications/:applicationId/decision needs
+    vendors.approve (no admin bypass). The body is strict: decision (approve, request_changes or
+    reject) and message (text up to 1,000 characters). The message is required for request_changes and
+    reject, and refused for approve. A blank value counts as not sent. Allowed: from report_received any
+    of the three, and from awaiting_assignment only reject (an obvious fake, decision 126). Anything
+    else, including assigned with no report yet, a case already decided and a withdrawn one, answers 409
+    NOT_DECIDABLE. An unknown id or a never-submitted application answers 404. One atomic update,
+    guarded by the status that was read, sets approved (live stays true, so no second application is
+    possible), changes_requested (live stays true, the applicant edits and sends it again, which goes
+    back to awaiting_assignment and assignment starts over) or rejected (live false, so the vendor can
+    reapply). It stores lastDecision (outcome, message, time, who), appends a history line with the
+    reviewer's role and writes the audit entry application.approved, application.changes_requested or
+    application.rejected in the same transaction. The audit details hold the previous status and whether
+    a message exists, never the message. A later decision after a request for changes replaces
+    lastDecision, and the earlier ones remain in the history and the audit log only. After the commit the
+    vendor gets an email, which quotes the message for the last two, and a failed email is logged and
+    never fails the decision. Approval does not let the vendor sell (Phase 7). The reviewer routes have no
+    per-address rate limit yet (open item), because they are for signed-in staff and admin.

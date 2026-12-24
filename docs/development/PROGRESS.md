@@ -753,3 +753,19 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   the crash produced one), so it was re-checked after the fix.
 - Not verified: anything by hand (no agent screens yet), and the reveal for staff and admin
   (applications.reveal) comes in 6.4d.
+
+### 6.4c part 1: the decision
+- Built (decision 134): POST /api/v1/review/applications/:id/decision, needing vendors.approve (no admin
+  bypass). Approve, request changes or reject from report_received, and reject alone straight from
+  awaiting_assignment. A message is required for request changes and reject and refused for approve. One
+  atomic update sets the new status, stores lastDecision, appends a history line and writes the audit
+  entry in the same transaction. A rejection clears the live flag, and approve and request changes keep
+  it. The vendor gets an email that quotes the message for the last two. The Application model gained
+  lastDecision.
+- Test result (24 December 2026): 490 server tests passed in 43 files (13 new). The tests confirm that a
+  failed audit write changes nothing and sends nothing, that two simultaneous decisions leave exactly one,
+  that an applicant can fix and resubmit after a request for changes, that a rejected vendor can reapply,
+  and that an approved vendor cannot start a second application.
+- Not verified: anything by hand (staff accounts need two-step verification, and there are no staff
+  screens yet). Approval does not yet let the vendor sell (Phase 7). The applicant cannot yet see the
+  message in the application itself (part 2), only in the email.

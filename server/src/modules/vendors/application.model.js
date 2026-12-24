@@ -58,6 +58,22 @@ const reportSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// The latest decision and the message for the applicant (decision 134). A later decision
+// replaces it, and the earlier ones stay in the history and the audit log.
+const decisionSchema = new mongoose.Schema(
+  {
+    outcome: {
+      type: String,
+      required: true,
+      enum: ['approved', 'changes_requested', 'rejected'],
+    },
+    message: text(1000),
+    at: { type: Date, required: true },
+    byId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  },
+  { _id: false }
+);
+
 const applicationSchema = new mongoose.Schema(
   {
     vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -68,6 +84,7 @@ const applicationSchema = new mongoose.Schema(
     withdrawnAt: Date,
     history: { type: [historySchema], default: [] },
     reports: { type: [reportSchema], default: [] },
+    lastDecision: decisionSchema,
 
     // Who reviews it (decisions 124 and 125).
     assignedAgentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

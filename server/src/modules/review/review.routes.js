@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { agents, assign, detail, list } from './review.controller.js';
 import { reports } from './review-reports.js';
+import { decide } from './review-decision.controller.js';
 import { requirePortal } from '../../middleware/portal.js';
 import { requireAuth } from '../../middleware/require-auth.js';
 import { requirePermission } from '../../middleware/authorize.js';
@@ -31,6 +32,12 @@ export function createReviewRouter() {
     ...guards,
     requirePermission('applications.assign'),
     assign
+  );
+  router.post(
+    '/applications/:applicationId/decision',
+    ...guards,
+    requirePermission('vendors.approve'),
+    decide
   );
 
   return router;
