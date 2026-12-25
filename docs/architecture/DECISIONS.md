@@ -839,3 +839,11 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     vendor gets an email, which quotes the message for the last two, and a failed email is logged and
     never fails the decision. Approval does not let the vendor sell (Phase 7). The reviewer routes have no
     per-address rate limit yet (open item), because they are for signed-in staff and admin.
+
+135. **Seeing the decision (6.4c part 2):** the applicant's own view gains decision: { outcome, message, at },
+    or null. It shows only while the current status still matches the outcome (approved, changes_requested
+    or rejected), so once the applicant sends the application again (awaiting_assignment) the old message
+    disappears from their view. It never contains who decided. Reviewers see lastDecision in their detail,
+    always, with the decider's id and name, and the earlier decisions of a long case stay in the history and
+    audit log. Agents never see a decision or its message, because the message is written for the applicant
+    and an agent's view is limited by decision 129 (to be revisited if agents need to know what was asked

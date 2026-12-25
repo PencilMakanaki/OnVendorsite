@@ -34,6 +34,21 @@ function guarantorView(application, slot, phoneField, addressField) {
   };
 }
 
+// The applicant sees the latest decision only while the status still matches it, so a message
+// that has been dealt with disappears once the application is sent again (decision 135). It
+// never says who decided.
+const STATUS_OF_OUTCOME = Object.freeze({
+  approved: 'approved',
+  changes_requested: 'changes_requested',
+  rejected: 'rejected',
+});
+
+function decisionView(application) {
+  const last = application.lastDecision;
+  if (!last || STATUS_OF_OUTCOME[last.outcome] !== application.status) return null;
+  return { outcome: last.outcome, message: last.message ?? null, at: last.at };
+}
+
 // The only shape of an application that is ever sent to the applicant.
 export async function toApplicantView(application) {
   const { personal, business, bank } = application;
@@ -48,6 +63,7 @@ export async function toApplicantView(application) {
     startedAfterEarlierApplication: Boolean(application.previousApplicationId),
     createdAt: application.createdAt,
     updatedAt: application.updatedAt,
+    decision: decisionView(application),
     personal: {
       residentialAddress: address(personal?.residentialAddress),
       idType: personal?.idType ?? null,

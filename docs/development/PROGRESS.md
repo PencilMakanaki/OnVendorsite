@@ -769,3 +769,13 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 - Not verified: anything by hand (staff accounts need two-step verification, and there are no staff
   screens yet). Approval does not yet let the vendor sell (Phase 7). The applicant cannot yet see the
   message in the application itself (part 2), only in the email.
+
+### 6.4c part 2: who sees the decision
+- Built (decision 135): the applicant's own view gains decision { outcome, message, at }, shown only
+  while the status still matches the outcome, so the message disappears once the application is sent
+  again, and it never says who decided. Reviewers always see lastDecision with the decider's name.
+  Agents never see a decision or its message.
+- Test result (25 December 2026): 498 server tests passed in 44 files (8 new). The tests confirm that
+  an applicant sees the reason for a request for changes or a rejection, that a stale message never
+  shows, and that agents see nothing of it.
+- Not verified: anything by hand (no screens yet), and the format of the decision date in the response.

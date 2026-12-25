@@ -33,6 +33,8 @@ export function toAgentReport(report) {
 export async function toAgentDetail(application, { vendor, documents, agentId }) {
   const view = await toApplicantView(application);
   delete view.canEdit;
+  // The message is written for the applicant, so an agent does not see it (decision 135).
+  delete view.decision;
 
   const ownReports = application.reports.filter((report) => String(report.agentId) === String(agentId));
 

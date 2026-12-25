@@ -66,14 +66,17 @@ export async function getApplicationDetail(applicationId) {
   );
   if (!application) return null;
 
-  const [vendor, agent, documents] = await Promise.all([
+  const [vendor, agent, decider, documents] = await Promise.all([
     User.findById(application.vendorId).select('firstName lastName email phone'),
     application.assignedAgentId
       ? User.findById(application.assignedAgentId).select('firstName lastName')
       : null,
+    application.lastDecision?.byId
+      ? User.findById(application.lastDecision.byId).select('firstName lastName')
+      : null,
     listDocuments(application._id),
   ]);
-  return toReviewerDetail(application, { vendor, agent, documents });
+  return toReviewerDetail(application, { vendor, agent, decider, documents });
 }
 
 export async function listAgents() {
