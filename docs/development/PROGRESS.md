@@ -779,3 +779,20 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   an applicant sees the reason for a request for changes or a rejection, that a stale message never
   shows, and that agents see nothing of it.
 - Not verified: anything by hand (no screens yet), and the format of the decision date in the response.
+
+## 6.4d: documents and revealing values
+
+### 6.4d part 1: downloading documents
+- Built (decisions 136 and 137): POST .../documents/:documentId/download for reviewers (applications.view,
+  no admin bypass, at /api/v1/review) and for agents (own case, only while the status is assigned, at
+  /api/v1/agent). The file is read and decrypted first, the document.viewed audit record is written
+  second, and the bytes are sent only if both worked, so a failed audit write sends nothing. The file goes
+  out as an attachment with the stored type, nosniff, a sandbox Content-Security-Policy, no caching, and a
+  name made only from the kind, the document id and an extension. Every case that is not reachable gets one
+  identical not-found answer. Applicants cannot download their own documents. The owner delegated two
+  choices on 26 December 2026: agent access ends when the report is sent, and downloads stay POST.
+- Test result (26 December 2026): 515 server tests passed in 46 files (17 new). The tests confirm that
+  the exact bytes come back for every kind, that a failed audit write sends nothing, that a missing file
+  answers 500 and records nothing, and that an agent loses access the moment a report is in.
+- Not verified: anything by hand (no screens), reading a damaged file with a valid start, and viewing
+  a file in a browser. A dedicated download rate limit is an open item (it shares the section-save limit).

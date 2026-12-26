@@ -847,3 +847,46 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     always, with the decider's id and name, and the earlier decisions of a long case stay in the history and
     audit log. Agents never see a decision or its message, because the message is written for the applicant
     and an agent's view is limited by decision 129 (to be revisited if agents need to know what was asked
+
+
+136. **Downloading documents (6.4d part 1):** POST .../documents/:documentId/download, at
+    /api/v1/review/applications/:applicationId (needs applications.view, no admin bypass) and at
+    /api/v1/agent/applications/:applicationId (role agent, own case, status assigned or report_received,
+    which is the same reach as the agent's detail view and is my choice, to be confirmed). It is a POST
+    because it writes an audit record and so that the security token protects it: the screens will fetch
+    the file and save it, not link to it. The scope rules are those of the detail views (decisions 128 and
+    129), the document must belong to that application, and everything else, including bad ids, answers
+    with one identical not-found answer. Order: find the application and the document, read and decrypt
+    the file from the vault, write the audit record document.viewed (kind, format, size and the
+    application id, never anything the applicant typed), and only then send the bytes. If the audit
+    record cannot be written nothing is sent. A file that cannot be read (missing or damaged) answers 500
+    DOCUMENT_UNAVAILABLE, is logged, and is not audited because nothing was shown. The response is the
+    file with the content type we stored (only JPEG, PNG or PDF), Content-Disposition attachment with a
+    name made from the kind, the document id and an extension (never an applicant's text), nosniff, a
+    Content-Security-Policy of "sandbox; default-src 'none'", no-store and Content-Length. Our server never
+    renders a file. The limit is the section-save limit (decision 114) with its own counters (a dedicated
+    setting is an open item). Applicants cannot download their own documents (decision 116).
+
+
+137. **Agent documents, and downloads by POST (owner delegated both on 26 December 2026, "whatever is best
+    for the site"):** an agent may download documents only while the case is assigned, and no longer at
+    report_received, so access to identity documents ends when their work is sent, as the guarantor
+    look-up already does. Their detail view still lists the documents. This amends decision 136. Downloads
+    stay POST, so the security token and the audit record protect them, and the screens will fetch the file
+    and save it instead of linking to it.
+
+
+138. **Revealing full values (6.4d part 2):** POST /api/v1/review/applications/:applicationId/reveal needs
+    BOTH applications.view and applications.reveal (no admin bypass). The body is strict: field (idNumber,
+    bankAccountNumber, guarantorFirstPhone, guarantorFirstAddress, guarantorSecondPhone or
+    guarantorSecondAddress) and reason (identity_check, bank_check, guarantor_contact, fraud_review or
+    applicant_query). Reasons are not tied to fields, because they exist for the audit trail. It works on
+    any submitted application, whatever its status. Only the one requested encrypted value is loaded. The
+    value is decrypted with its own record and field, the audit record sensitive.revealed (field and reason,
+    never the value) is written BEFORE the answer, and if it fails nothing is shown. The answer holds only
+    the field, the reason and the value. A value that was never given answers 409 NOT_PROVIDED and records
+    nothing. A value that cannot be read, including one moved to another field, answers 500
+    VALUE_UNAVAILABLE, is logged without the value and records nothing. Every other case that is not
+    reachable gets the same not-found answer. The limit is 30 per 15 minutes per address, or the section-save
+    limit if that is lower (a dedicated setting is an open item). Agents never use this route: they have
+    the guarantor look-up of decision 133 and nothing else.
