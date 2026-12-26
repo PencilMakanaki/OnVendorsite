@@ -796,3 +796,22 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
   answers 500 and records nothing, and that an agent loses access the moment a report is in.
 - Not verified: anything by hand (no screens), reading a damaged file with a valid start, and viewing
   a file in a browser. A dedicated download rate limit is an open item (it shares the section-save limit).
+
+  ### 6.4d part 2: revealing full values
+- Built (decision 138): POST /api/v1/review/applications/:id/reveal, needing both applications.view and
+  applications.reveal (no admin bypass). One value from a fixed list of six (the ID number, the bank
+  account number, and each guarantor's phone and address) and a reason from a fixed list of five. Only the
+  requested value is loaded and decrypted, the sensitive.revealed audit record (field and reason, never the
+  value) is written before the answer, and if it fails nothing is shown. A value never given answers 409,
+  and one that cannot be read (including one moved to another field) answers 500 and records nothing. The
+  limit is 30 per 15 minutes per address, or the section-save limit if that is lower.
+- Test result (26 December 2026): 527 server tests passed in 47 files (12 new). The first run failed
+  twice over: the new test file was saved in the review folder instead of the vendors folder (so none of
+  its tests loaded), and two older rate-limit tests broke because the router read a limit setting that
+  those tests do not provide. The router now falls back to the default.
+- This finishes the review workflow on the server (6.4): reviewer list and detail, assigning, the agent's
+  own cases and report, the guarantor look-up, the decision, who sees it, document downloads and revealing
+  values.
+- Not verified: anything by hand (no screens yet; staff need two-step verification and agents arrive by
+  invitation), a dedicated reveal and download limit setting (open item), and the permission fix-up
+  command for admin accounts made before 22 December (open item before production).
