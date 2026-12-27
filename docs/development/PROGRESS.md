@@ -815,3 +815,31 @@ MongoDB was not installed at the time of Phase 2 (done in Phase 3).
 - Not verified: anything by hand (no screens yet; staff need two-step verification and agents arrive by
   invitation), a dedicated reveal and download limit setting (open item), and the permission fix-up
   command for admin accounts made before 22 December (open item before production).
+
+## Open items after the server side of Phase 6 (27 December 2026)
+
+Before production:
+- Admin accounts made before 22 December 2026 do not hold the three new application permissions. A
+  fix-up command is needed.
+- Download, reveal, report and guarantor look-up use the section-save limit with their own counters. Each
+  should get its own setting.
+- Document retention rules and the vendor agreement text and consent capture need a Nigerian lawyer. The
+  registration form records consent to the Terms and the Privacy Policy only. Nothing records consent to a
+  vendor agreement yet.
+- Virus scanning of uploads (a file is checked only by its first bytes), and a cleanup job for encrypted
+  files left behind when a vault delete fails.
+- Key rotation for DATA_ENCRYPTION_KEY, DOCUMENT_ENCRYPTION_KEY and MFA_ENCRYPTION_KEY (none yet).
+- Audit log protection against direct database writes (production access control).
+- Real email provider (only the console adapter exists).
+- The real vault (an encrypted local folder now) is replaced by a provider chosen at deployment.
+
+Product gaps:
+- No email is sent to reviewers when an agent's report arrives (they find it by status).
+- A protected value (ID number, bank account number, guarantor phone or address) can be replaced but not
+  removed from a draft.
+- Agents cannot yet upload inspection evidence (Phase 11).
+- Approval does not let a vendor sell: Phase 7 creates the real vendor profile.
+- The bank name is free text until Paystack's bank list is used (Phase 10). The 10-digit bank account rule
+  and the CAC, TIN and ID number formats are unconfirmed.
+- Reviewer, agent and staff screens do not exist (Phases 11, 14 and 15). The review workflow has been
+  tested by automation only.
