@@ -843,3 +843,14 @@ Product gaps:
   and the CAC, TIN and ID number formats are unconfirmed.
 - Reviewer, agent and staff screens do not exist (Phases 11, 14 and 15). The review workflow has been
   tested by automation only.
+
+## 6.5: the vendor portal (client)
+
+### 6.5a: moving the shared screens
+- Built (decision 139): the account and sign-in screens, their helpers and their tests moved from
+  pages/storefront to features/account (28 files), and the draft Terms and Privacy pages to
+  features/legal (3 files). Only the home page, About Us and the not found page stay in pages/storefront.
+  The import in useCountdown and the page imports in App.jsx were updated, and nothing else changed.
+- Test result (27 December 2026): the client tests are unchanged (266 tests in 31 files) apart from where
+  they live, and the production build is the same size.
+- Not verified in a browser: only that the tests and the build pass, since no behaviour was meant to change.

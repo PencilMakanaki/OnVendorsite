@@ -5,17 +5,17 @@ import { RedirectIfSignedIn, RequireSignedIn } from './components/RouteGuards.js
 import StorefrontLayout from './layouts/StorefrontLayout.jsx';
 import HomePage from './pages/storefront/HomePage.jsx';
 import AboutPage from './pages/storefront/AboutPage.jsx';
-import LoginPage from './pages/storefront/LoginPage.jsx';
-import MfaStepPage from './pages/storefront/MfaStepPage.jsx';
-import AccountPage from './pages/storefront/AccountPage.jsx';
-import SecurityPage from './pages/storefront/SecurityPage.jsx';
-import RegisterPage from './pages/storefront/RegisterPage.jsx';
-import VerifyEmailPage from './pages/storefront/VerifyEmailPage.jsx';
-import ForgotPasswordPage from './pages/storefront/ForgotPasswordPage.jsx';
-import ResetPasswordPage from './pages/storefront/ResetPasswordPage.jsx';
-import TermsPage from './pages/storefront/TermsPage.jsx';
-import PrivacyPage from './pages/storefront/PrivacyPage.jsx';
 import NotFoundPage from './pages/storefront/NotFoundPage.jsx';
+import LoginPage from './features/account/LoginPage.jsx';
+import MfaStepPage from './features/account/MfaStepPage.jsx';
+import AccountPage from './features/account/AccountPage.jsx';
+import SecurityPage from './features/account/SecurityPage.jsx';
+import RegisterPage from './features/account/RegisterPage.jsx';
+import VerifyEmailPage from './features/account/VerifyEmailPage.jsx';
+import ForgotPasswordPage from './features/account/ForgotPasswordPage.jsx';
+import ResetPasswordPage from './features/account/ResetPasswordPage.jsx';
+import TermsPage from './features/legal/TermsPage.jsx';
+import PrivacyPage from './features/legal/PrivacyPage.jsx';
 
 // "api" can be replaced in tests, so they never touch the real server.
 export default function App({ api = defaultApi }) {

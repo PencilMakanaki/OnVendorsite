@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { formatWait } from '../pages/storefront/form-helpers.js';
+import { formatWait } from '../features/account/form-helpers.js';
 
 // Counts down once a second. The spoken announcement changes only at the start and
 // at 30, 10 and 0 seconds, not every second (decision 67).

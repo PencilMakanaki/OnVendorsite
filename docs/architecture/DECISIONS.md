@@ -890,3 +890,41 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     reachable gets the same not-found answer. The limit is 30 per 15 minutes per address, or the section-save
     limit if that is lower (a dedicated setting is an open item). Agents never use this route: they have
     the guarantor look-up of decision 133 and nothing else.
+
+## Approved 27 December 2026 (6.5: the vendor portal)
+
+139. **Plan:** 6.5a moves the account screens both portals need out of pages/storefront into
+    features/account (and the draft Terms and Privacy pages into features/legal), changing no behaviour.
+    6.5b is the vendor portal itself (its own page, dev port, header and the shared screens working for
+    vendors). 6.5c is the application form, 6.5d document upload, and 6.5e the checks panel, submit,
+    withdraw and the status page that shows the decision message. 6.6 is a by-hand pass in a real browser
+    plus an NVDA pass on the vendor screens. The refactor is checked by the existing client tests passing
+    unchanged apart from where they live.
+140. **Vendor portal in development:** a second Vite dev server on port 5174 (strictPort) with its own
+    entry page, so a refresh on a vendor address never shows the storefront. portals.js gives every portal
+    the default origin http://localhost:5173 in development, shared, with the X-Portal header deciding, so
+    ORIGINS_VENDOR=http://localhost:5174 must be added to .env. After that the vendor origin is 5174 only.
+    .env is not watched by the API's dev watcher (decision 72), so the API must be stopped and started
+    again after editing it. The server tests must set every ORIGINS_* to an empty value in the test
+    settings, so a value in .env can never leak into them (done in 6.5b). The vendor portal's production
+    address is not decided (the blueprint's proposal predates the name question).
+141. **Shared screens and configuration:** a small PortalConfig context supplies the few facts that differ
+    between portals (the portal name sent to the API, the registration address, the page heading and
+    the home path), with defaults equal to today's storefront values so existing tests do not change. The
+    vendor portal supplies its own (registration posts to /vendor/register and the heading reads "Create
+    your vendor account"). The API client gains one method that sends a file as the raw body with content
+    type application/octet-stream, with a 2-minute limit for uploads only (15 seconds stays for everything
+    else). The browser's fetch cannot report upload progress, so the screen says "Uploading" and announces
+    the result.
+142. **The application form:** four sections on separate pages with their own save ("Save and continue" and
+    "Save and come back later"). A protected value shows "Provided, ending 4567" and is changed by typing
+    the whole value again. The category is a list from the public categories address. The ID expiry is a
+    plain date field. GPS is two number fields (latitude and longitude) with an optional "Use my current
+    location" button that says plainly it takes where the device is now, which may not be the shop (a map
+    comes with the delivery work). Files are chosen with an ordinary file button, with no drag and drop,
+    and the list shows kind, size and time with Replace and Remove. HEIC phone photos are not accepted, and
+    the screen says to switch the camera to its most compatible setting or send a screenshot of the photo.
+143. **Not in 6.5:** reviewer, agent and staff screens (Phases 11, 14 and 15), selling anything (Phase 7),
+    and a vendor agreement checkbox. The server records consent to the Terms and the Privacy Policy only,
+    so the vendor register screen has those same two boxes, and the missing vendor agreement is listed as a
+    gap for the owner's lawyer.
