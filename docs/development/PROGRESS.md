@@ -854,3 +854,13 @@ Product gaps:
 - Test result (27 December 2026): the client tests are unchanged (266 tests in 31 files) apart from where
   they live, and the production build is the same size.
 - Not verified in a browser: only that the tests and the build pass, since no behaviour was meant to change.
+
+### 6.5a re-check and test settings (31 December 2026)
+- Built: the server tests now blank every ORIGINS_ setting, so a value in .env cannot leak into them
+  (decision 140), with a test that proves it (test-environment.test.js).
+- Test result: 528 server tests in 48 files pass. 266 client tests in 31 files pass on the last full run
+  (run in two halves). The production build works and lists index.html and agent.html.
+- Open: the client tests are not fully reliable on the owner's computer. One full run failed 166 tests with
+  "Invalid Chai property: toBeInTheDocument" (cause unknown, not seen again). Another failed 2 tests in
+  RegisterPage.test.jsx, one on the 5-second limit, probably because the computer was busy.
+- Decisions 144-146 (vendor portal shell, 6.5b) are recorded. None of the 6.5b code exists yet.

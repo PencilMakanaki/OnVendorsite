@@ -928,3 +928,20 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     and a vendor agreement checkbox. The server records consent to the Terms and the Privacy Policy only,
     so the vendor register screen has those same two boxes, and the missing vendor agreement is listed as a
     gap for the owner's lawyer.
+
+144. **Portal differences by props, not a context (amends decision 141):** the shared screens take optional
+    props whose defaults equal today's storefront values, so the existing tests do not change. RegisterPage
+    takes registerPath, title and documentTitle. LoginPage and MfaStepPage take afterLoginPath (where a
+    person lands when they did not arrive from a guarded page). The portal name sent to the API belongs to
+    the API client: the vendor portal has its own client created with portal vendor.
+145. **Vendor portal files:** client/src/vendor (layout, home page, app), the entry client/vendor.html with
+    src/portals/main-vendor.jsx, the dev server config client/vite.vendor.config.js (port 5174, strictPort,
+    serving vendor.html for every page request so a refresh never shows the storefront), the script
+    dev:vendor, and vendor.html added to the production build. The vendor routes are the shared account
+    screens (log in, second step, register against /vendor/register, verify email, reset password, account,
+    security) plus the draft Terms and Privacy pages and a vendor home page.
+146. **Vendor home in 6.5b:** a signed-out visitor sees what the portal is for and links to create an account
+    and to log in. A signed-in vendor sees their application status in plain words, with the decision
+    message after a request for changes or a rejection, and a plain error if it cannot be loaded. There is
+    no button to start an application yet (6.5c). Vendors land on this page after logging in. Approval is
+    described honestly: setting up a store is not available yet (Phase 7).

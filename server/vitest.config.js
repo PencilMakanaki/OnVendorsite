@@ -36,6 +36,14 @@ export default defineConfig({
       RATE_LIMIT_INVITATION_ACCEPT_MAX: '100000',
       RATE_LIMIT_DOCUMENT_UPLOAD_MAX: '100000',
       RATE_LIMIT_APPLICATION_SAVE_MAX: '100000',
+      // Empty means "use the default", so a value in .env can never leak into the tests
+      // (decision 140).
+      ORIGINS_STOREFRONT: '',
+      ORIGINS_VENDOR: '',
+      ORIGINS_ADMIN: '',
+      ORIGINS_STAFF: '',
+      ORIGINS_AGENT: '',
+      ORIGINS_RIDER: '',
     },
   },
 });
