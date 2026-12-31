@@ -31,6 +31,8 @@ export default defineConfig(({ command, mode }) => {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.js'],
       css: false,
+      // Typing tests are slow on a busy computer. The default of 5 seconds failed them falsely.
+      testTimeout: 15000,
     },
   };
 });

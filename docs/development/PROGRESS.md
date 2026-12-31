@@ -879,3 +879,8 @@ Product gaps:
   5173. A refresh on any vendor address serves the vendor page.
 - Checked by hand by the owner in a browser: register, verify, log in, refresh and log out all worked.
 - Not verified yet: NVDA on the vendor screens (6.6).
+
+### Client test time limit (31 December 2026)
+- Changed: the client tests may take 15 seconds each instead of 5, because typing tests failed falsely when
+  the computer was busy. No check was weakened.
+- Test result: 294 client tests in 34 files pass (run in two halves).
