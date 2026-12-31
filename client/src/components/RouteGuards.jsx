@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
+import { safeReturnPath } from '../features/account/safe-path.js';
 
 function Loading() {
   return (
@@ -32,12 +33,17 @@ export function RequireSignedIn({ children }) {
   return children;
 }
 
-export function RedirectIfSignedIn({ children }) {
+// "to" is where a signed-in person goes instead (the vendor portal sends them home).
+// Someone who came from a guarded page goes back there: right after a login this guard
+// redirects before the login page does, so both must choose the same place.
+export function RedirectIfSignedIn({ to = '/account', children }) {
   const { status } = useAuth();
   const location = useLocation();
 
   if (status === 'loading') return <Loading />;
-  if (status === 'signedIn') return <Navigate to="/account" replace />;
+  if (status === 'signedIn') {
+    return <Navigate to={safeReturnPath(location.state?.from, to)} replace />;
+  }
   if (status === 'pendingMfa') {
     return <Navigate to="/login/verify" replace state={location.state} />;
   }

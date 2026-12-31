@@ -1,0 +1,60 @@
+import { Route, Routes } from 'react-router';
+import { AuthProvider } from '../context/AuthContext.jsx';
+import { vendorApi } from '../services/vendor-api.js';
+import { RedirectIfSignedIn, RequireSignedIn } from '../components/RouteGuards.jsx';
+import LoginPage from '../features/account/LoginPage.jsx';
+import MfaStepPage from '../features/account/MfaStepPage.jsx';
+import AccountPage from '../features/account/AccountPage.jsx';
+import SecurityPage from '../features/account/SecurityPage.jsx';
+import RegisterPage from '../features/account/RegisterPage.jsx';
+import VerifyEmailPage from '../features/account/VerifyEmailPage.jsx';
+import ForgotPasswordPage from '../features/account/ForgotPasswordPage.jsx';
+import ResetPasswordPage from '../features/account/ResetPasswordPage.jsx';
+import TermsPage from '../features/legal/TermsPage.jsx';
+import PrivacyPage from '../features/legal/PrivacyPage.jsx';
+import NotFoundPage from '../pages/storefront/NotFoundPage.jsx';
+import VendorLayout from './VendorLayout.jsx';
+import VendorHomePage from './VendorHomePage.jsx';
+
+// Vendors land on the page with their application status (decision 146).
+const HOME = '/';
+
+const signedOutOnly = (page) => <RedirectIfSignedIn to={HOME}>{page}</RedirectIfSignedIn>;
+const signedInOnly = (page) => <RequireSignedIn>{page}</RequireSignedIn>;
+
+// "api" can be replaced in tests, so they never touch the real server.
+export default function VendorApp({ api = vendorApi }) {
+  return (
+    <AuthProvider api={api}>
+      <Routes>
+        <Route element={<VendorLayout />}>
+          <Route index element={<VendorHomePage api={api} />} />
+          <Route
+            path="login"
+            element={signedOutOnly(<LoginPage api={api} afterLoginPath={HOME} />)}
+          />
+          <Route path="login/verify" element={<MfaStepPage api={api} afterLoginPath={HOME} />} />
+          <Route
+            path="register"
+            element={signedOutOnly(
+              <RegisterPage
+                api={api}
+                registerPath="/vendor/register"
+                title="Create your vendor account"
+                documentTitle="Create vendor account"
+              />
+            )}
+          />
+          <Route path="verify-email" element={<VerifyEmailPage api={api} />} />
+          <Route path="forgot-password" element={signedOutOnly(<ForgotPasswordPage api={api} />)} />
+          <Route path="reset-password" element={signedOutOnly(<ResetPasswordPage api={api} />)} />
+          <Route path="account" element={signedInOnly(<AccountPage />)} />
+          <Route path="account/security" element={signedInOnly(<SecurityPage api={api} />)} />
+          <Route path="terms" element={<TermsPage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
+  );
+}

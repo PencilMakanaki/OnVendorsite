@@ -863,4 +863,19 @@ Product gaps:
 - Open: the client tests are not fully reliable on the owner's computer. One full run failed 166 tests with
   "Invalid Chai property: toBeInTheDocument" (cause unknown, not seen again). Another failed 2 tests in
   RegisterPage.test.jsx, one on the 5-second limit, probably because the computer was busy.
-- Decisions 144-146 (vendor portal shell, 6.5b) are recorded. None of the 6.5b code exists yet.
+- Decisions 144-146 (vendor portal shell, 6.5b) are recorded. The code follows in 6.5b below.
+
+### 6.5b: the vendor portal shell (31 December 2026)
+- Built (decisions 144-147): the vendor portal on port 5174 with its own page, header and API client, the
+  shared account screens (registration goes to /vendor/register), and a home page showing the application
+  status in plain words. Run it with: npm run dev:vendor --workspace client
+- Fixed: logging in from a guarded page other than /account now returns there, on both portals.
+- Client tests: 294 in 34 files. In the full run 293 passed and one in ResetPasswordPage.test.jsx hit the
+  5-second limit. That file passed when run again alone. The build works and lists vendor.html.
+- Server tests: all 528 in 48 files passed, but not in one run. They were split in three with separate
+  databases, and the shards disturbed each other through the shared test vault folder. The six files that
+  failed passed again with separate folders.
+- Checked against the running API: 5174 is allowed, 5175 is refused, and the vendor portal is refused from
+  5173. A refresh on any vendor address serves the vendor page.
+- Checked by hand by the owner in a browser: register, verify, log in, refresh and log out all worked.
+- Not verified yet: NVDA on the vendor screens (6.6).

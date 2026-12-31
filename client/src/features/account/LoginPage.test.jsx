@@ -65,6 +65,14 @@ describe('LoginPage', () => {
     expect(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });
 
+  it('returns to a guarded page other than the account page', async () => {
+    const post = vi.fn(async () => okReply(sessionData()));
+    const { user } = setup({ post, entry: '/account/security' });
+    await fill(user);
+    await submit(user);
+    expect(await screen.findByRole('link', { name: 'Back to your account' })).toBeInTheDocument();
+  });
+
   it('returns to the page the person came from, when it is inside the site', async () => {
     const post = vi.fn(async () => okReply(sessionData()));
     const { user } = setup({ post, entry: '/account' });

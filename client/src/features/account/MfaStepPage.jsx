@@ -13,7 +13,7 @@ import { safeReturnPath } from './safe-path.js';
 
 const FIELD_ORDER = ['code'];
 
-export default function MfaStepPage({ api = defaultApi }) {
+export default function MfaStepPage({ api = defaultApi, afterLoginPath = '/account' }) {
   const { status, applySession, markSignedOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -59,7 +59,7 @@ export default function MfaStepPage({ api = defaultApi }) {
 
     if (result.ok) {
       applySession(result.data);
-      navigate(safeReturnPath(from), { replace: true });
+      navigate(safeReturnPath(from, afterLoginPath), { replace: true });
       return;
     }
 

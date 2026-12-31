@@ -15,7 +15,7 @@ import { safeReturnPath } from './safe-path.js';
 
 const FIELD_ORDER = ['email', 'password'];
 
-export default function LoginPage({ api = defaultApi }) {
+export default function LoginPage({ api = defaultApi, afterLoginPath = '/account' }) {
   const { applySession } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -66,7 +66,7 @@ export default function LoginPage({ api = defaultApi }) {
       if (result.data.mfa?.stage === 'pending') {
         navigate('/login/verify', { replace: true, state: { from } });
       } else {
-        navigate(safeReturnPath(from), { replace: true });
+        navigate(safeReturnPath(from, afterLoginPath), { replace: true });
       }
       return;
     }

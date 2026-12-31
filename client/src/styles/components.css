@@ -243,3 +243,9 @@
 .recovery-list li {
   padding: var(--space-1) 0;
 }
+
+/* Text a person typed: keep their line breaks and never overflow. */
+.long-message {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

@@ -31,7 +31,12 @@ function NewTabLink({ href, children }) {
   );
 }
 
-export default function RegisterPage({ api = defaultApi }) {
+export default function RegisterPage({
+  api = defaultApi,
+  registerPath = '/auth/register',
+  title = 'Create your account',
+  documentTitle = 'Create account',
+}) {
   const navigate = useNavigate();
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
@@ -60,7 +65,7 @@ export default function RegisterPage({ api = defaultApi }) {
     setErrors({});
     setSubmitting(true);
     const result = await api.post(
-      '/auth/register',
+      registerPath,
       {
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
@@ -90,7 +95,7 @@ export default function RegisterPage({ api = defaultApi }) {
   const passwordType = showPassword ? 'text' : 'password';
 
   return (
-    <Page title="Create your account" documentTitle="Create account">
+    <Page title={title} documentTitle={documentTitle}>
       <ErrorSummary errors={toSummary(errors, REGISTER_FIELD_ORDER)} focusSignal={focusSignal} />
       {general && <Alert variant="error">{general}</Alert>}
       <p>Every field is required.</p>

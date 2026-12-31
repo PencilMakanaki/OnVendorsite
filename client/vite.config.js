@@ -23,6 +23,7 @@ export default defineConfig(({ command, mode }) => {
         input: {
           storefront: resolve(import.meta.dirname, 'index.html'),
           agent: resolve(import.meta.dirname, 'agent.html'),
+          vendor: resolve(import.meta.dirname, 'vendor.html'),
         },
       },
     },

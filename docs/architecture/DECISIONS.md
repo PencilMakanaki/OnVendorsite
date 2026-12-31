@@ -945,3 +945,12 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     message after a request for changes or a rejection, and a plain error if it cannot be loaded. There is
     no button to start an application yet (6.5c). Vendors land on this page after logging in. Approval is
     described honestly: setting up a store is not available yet (Phase 7).
+
+## Approved 31 December 2026 (6.5b additions)
+
+147. **Additions to 144-146:** RedirectIfSignedIn takes an optional "to" (default /account), and the vendor
+    portal sends signed-in people home. An application status the page does not know reads "We cannot show
+    your status right now." A status that cannot be loaded has a "Try again" button. The guard also sends a
+    person back to the guarded page they came from, using the same safe-path rule as decision 77. This fixes
+    a storefront bug found while building 6.5b: after logging in from /account/security, the person landed
+    on /account, because the guard redirected before the login page did.
