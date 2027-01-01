@@ -932,3 +932,7 @@ Product gaps:
   shows the sending and the withdrawal.
 - Not verified yet: starting a new application after a withdrawal in a real browser (the database showed none
   when this was written; the automated tests cover it), a lost connection while sending in a real browser, and NVDA (6.6).
+
+### 6.6: postponed (1 January 2027)
+- The NVDA checklist for the vendor portal is written (45 steps) and has not been run. The owner moved it to
+  the end of the project (decision 153). It must be done before launch.

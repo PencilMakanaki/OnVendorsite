@@ -991,3 +991,8 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     nothing is missing. /application/withdraw explains that it cannot be undone and that a new application
     starts empty. After a lost connection the page reads the real status before offering another try. The
     status page shows a dated history that never says who made a change.
+
+153. **NVDA testing moves to the end of the project (the owner's decision, 1 January 2027):** the vendor
+    portal's screen reader pass (6.6) is postponed, not dropped, and must be done before launch. The
+    checklist is docs/development/NVDA-CHECKLIST-6.6.md. Until then no vendor screen may be described as
+    tested with a screen reader. New screens keep their automated accessibility and focus tests.
