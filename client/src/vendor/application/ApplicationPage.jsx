@@ -12,15 +12,11 @@ function SectionList({ application }) {
     <>
       <h2>Sections</h2>
       <ul className="section-list">
-        {SECTIONS.map(({ key, title, ready }) => (
+        {SECTIONS.map(({ key, title }) => (
           <li key={key}>
-            {ready ? <Link to={sectionPath(key)}>{title}</Link> : title}
+            <Link to={sectionPath(key)}>{title}</Link>
             {': '}
-            {ready
-              ? hasDetails(application[key])
-                ? 'Details saved'
-                : 'Not started'
-              : 'Not available yet'}
+            {hasDetails(application[key]) ? 'Details saved' : 'Not started'}
           </li>
         ))}
       </ul>

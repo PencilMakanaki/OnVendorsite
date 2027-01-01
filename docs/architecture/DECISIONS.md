@@ -964,3 +964,8 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     (business, guarantors).
 149. **CLAUDE.md is not in the repository:** the repository is public, so the handoff notes stay on the
     owner's computer (.gitignore).
+
+150. **6.5c-2 details:** the business page needs both the application and the category list before it shows
+    the form. A saved category that is no longer offered stays selected and says so, and the server asks for
+    another one on saving. The location is both numbers or neither. The location button is hidden when the
+    browser cannot find a location, fills in the boxes without saving, and says how accurate the location is.

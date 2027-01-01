@@ -17,6 +17,8 @@ import VendorLayout from './VendorLayout.jsx';
 import VendorHomePage from './VendorHomePage.jsx';
 import ApplicationPage from './application/ApplicationPage.jsx';
 import BankPage from './application/BankPage.jsx';
+import BusinessPage from './application/BusinessPage.jsx';
+import GuarantorsPage from './application/GuarantorsPage.jsx';
 import PersonalPage from './application/PersonalPage.jsx';
 
 // Vendors land on the page with their application status (decision 146).
@@ -55,7 +57,12 @@ export default function VendorApp({ api = vendorApi }) {
           <Route path="account/security" element={signedInOnly(<SecurityPage api={api} />)} />
           <Route path="application" element={signedInOnly(<ApplicationPage api={api} />)} />
           <Route path="application/personal" element={signedInOnly(<PersonalPage api={api} />)} />
+          <Route path="application/business" element={signedInOnly(<BusinessPage api={api} />)} />
           <Route path="application/bank" element={signedInOnly(<BankPage api={api} />)} />
+          <Route
+            path="application/guarantors"
+            element={signedInOnly(<GuarantorsPage api={api} />)}
+          />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="*" element={<NotFoundPage />} />

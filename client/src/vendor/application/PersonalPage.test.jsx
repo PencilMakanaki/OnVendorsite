@@ -40,7 +40,7 @@ describe('PersonalPage', () => {
     await user.selectOptions(screen.getByLabelText('State'), 'Oyo');
     await saveAndContinue(user);
 
-    const heading = await screen.findByRole('heading', { level: 1, name: 'Bank details' });
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Business details' });
     await waitFor(() => expect(heading).toHaveFocus());
     expect(screen.getByText(/Personal details saved/)).toBeInTheDocument();
     expect(api.post).toHaveBeenCalledWith('/vendor/application/personal', {

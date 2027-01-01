@@ -250,6 +250,17 @@
   overflow-wrap: anywhere;
 }
 
+/* A group of related fields. */
+.field-group {
+  min-width: 0;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  border: 0;
+}
+.field-group > legend {
+  padding: 0;
+}
+
 /* Three boxes for a date. */
 .date-field {
   min-width: 0;

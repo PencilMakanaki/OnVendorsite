@@ -15,16 +15,16 @@ function setup({ application, load, post, entry = '/application' } = {}) {
 }
 
 describe('ApplicationPage', () => {
-  it('lists the sections, what is saved and what is not available yet', async () => {
+  it('lists the sections and says which have something saved', async () => {
     const { container } = setup({ application: applicationData({ personal: savedPersonal }) });
     const list = await screen.findByRole('link', { name: 'Personal details' });
     expect(list).toHaveAttribute('href', '/application/personal');
     const items = within(screen.getByRole('main')).getAllByRole('listitem').map((item) => item.textContent);
     expect(items).toEqual([
       'Personal details: Details saved',
-      'Business details: Not available yet',
+      'Business details: Not started',
       'Bank details: Not started',
-      'Guarantors: Not available yet',
+      'Guarantors: Not started',
     ]);
     expect(screen.getByText(/You cannot upload documents or send your application yet/)).toBeInTheDocument();
     expect(await checkAccessibility(container)).toEqual([]);

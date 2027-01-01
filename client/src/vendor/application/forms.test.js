@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { applicationData, savedBank, savedPersonal } from '../../test/application-data.js';
+import { applicationData, savedBank, savedBusiness, savedGuarantors, savedPersonal } from '../../test/application-data.js';
 import { bankBody, bankProblems, bankValues } from './bank-form.js';
+import { businessBody, businessProblems, businessValues } from './business-form.js';
+import { guarantorsBody, guarantorsProblems, guarantorsValues } from './guarantors-form.js';
 import { dateProblem, dateToParts, partsToDate, providedHint } from './form-parts.js';
 import { NIGERIAN_STATES } from './nigerian-states.js';
 import { personalBody, personalProblems, personalValues } from './personal-form.js';
@@ -65,8 +67,47 @@ describe('the application form rules', () => {
     }
     expect(hasDetails({ ...empty.personal, residentialAddress: {} })).toBe(false);
     expect(hasDetails({ ...empty.bank, accountNumber: { provided: true } })).toBe(true);
-    expect(pathAfter('personal')).toBe('/application/bank');
-    expect(pathAfter('bank')).toBe('/application');
+    expect(pathAfter('personal')).toBe('/application/business');
+    expect(pathAfter('guarantors')).toBe('/application');
+  });
+
+  it('send back every saved business and guarantor field', () => {
+    const application = applicationData({ business: savedBusiness, guarantors: savedGuarantors });
+    const { categoryName, ...saved } = savedBusiness;
+    expect(categoryName).toBe('Fashion');
+    expect(businessBody(businessValues(application))).toEqual(saved);
+    expect(guarantorsBody(guarantorsValues(application))).toEqual({
+      first: { name: 'Bola Test', phone: '', address: '' },
+      second: { name: '', phone: '', address: '' },
+    });
+  });
+
+  it('leave the location out when both numbers are blank, and need both or neither', () => {
+    const values = businessValues(applicationData());
+    const withGps = (latitude, longitude) => ({
+      ...values,
+      'gps.latitude': latitude,
+      'gps.longitude': longitude,
+    });
+    expect(businessProblems(values)).toEqual({});
+    expect(businessBody(values)).not.toHaveProperty('gps');
+    expect(businessProblems(withGps('0', '0'))).toEqual({});
+    expect(businessBody(withGps('0', ' 3.5 ')).gps).toEqual({ latitude: 0, longitude: 3.5 });
+    expect(businessProblems(withGps('6.5', ''))).toHaveProperty(['gps.longitude']);
+    expect(businessProblems(withGps('', '3.5'))).toHaveProperty(['gps.latitude']);
+    expect(businessProblems(withGps('91', '3.5'))).toHaveProperty(['gps.latitude']);
+    expect(businessProblems(withGps('6,5', '-181'))).toMatchObject({
+      'gps.latitude': expect.stringContaining('number'),
+      'gps.longitude': expect.stringContaining('between -180 and 180'),
+    });
+  });
+
+  it('say which guarantor has a wrong phone number', () => {
+    const values = guarantorsValues(applicationData());
+    expect(guarantorsProblems(values)).toEqual({});
+    const found = guarantorsProblems({ ...values, 'first.phone': '08031234567', 'second.phone': '123' });
+    expect(Object.keys(found)).toEqual(['second.phone']);
+    expect(found['second.phone']).toMatch(/^Second guarantor: /);
   });
 
   it('list the 36 states and the FCT once each', () => {

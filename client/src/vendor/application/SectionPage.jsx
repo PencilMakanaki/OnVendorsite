@@ -11,7 +11,7 @@ import SavedNote from './SavedNote.jsx';
 import { LIST_PATH, pathAfter, sectionPath, sectionTitle } from './sections.js';
 import { useApplication } from './useApplication.js';
 
-function SectionForm({ api, section, application, form, onClosed, children }) {
+function SectionForm({ api, section, application, extra, form, onClosed, children }) {
   const navigate = useNavigate();
   const [initial] = useState(() => form.toValues(application));
   const [values, setValues] = useState(initial);
@@ -78,11 +78,11 @@ function SectionForm({ api, section, application, form, onClosed, children }) {
         </Alert>
       )}
       <p>
-        You can save this page before it is finished. Everything on it is needed before you can send
-        your application.
+        You can save this page before it is finished. Everything that is not marked optional is
+        needed before you can send your application.
       </p>
       <form noValidate onSubmit={handleSubmit}>
-        {children({ field, setValue, application })}
+        {children({ field, setValue, application, extra })}
         <div className="form-actions">
           <Button type="submit" busy={saving}>
             Save and continue
@@ -99,10 +99,13 @@ function SectionForm({ api, section, application, form, onClosed, children }) {
   );
 }
 
-// "form" is { fields, toValues, problems, toBody } for one section. The form appears only
+// "form" is { fields, toValues, problems, toBody, loadExtra } for one section. The form appears only
 // after the saved details have loaded, because saving a half-loaded form would clear them.
 export default function SectionPage({ api, section, form, children }) {
-  const { loading, failure, recovered, application, reload } = useApplication(api);
+  const { loading, failure, recovered, application, extra, reload } = useApplication(
+    api,
+    form.loadExtra
+  );
   const [closed, setClosed] = useState(0);
   const location = useLocation();
   const loaded = !loading && failure === null;
@@ -130,6 +133,7 @@ export default function SectionPage({ api, section, form, children }) {
           api={api}
           section={section}
           application={application}
+          extra={extra}
           form={form}
           onClosed={() => setClosed((n) => n + 1)}
         >

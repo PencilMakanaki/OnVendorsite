@@ -896,3 +896,13 @@ Product gaps:
 - Checked by hand by the owner in a browser: starting, saving, the account number rule, keeping a saved
   number, the date rule, the unsaved warning and continuing all worked.
 - Not verified yet: NVDA on these pages (6.6).
+
+### 6.5c-2: business details and guarantors (1 January 2027)
+- Built (decisions 142, 148 and 150): the last two pages of the application form. All four sections now
+  follow each other with "Save and continue".
+- Test result: 345 client tests in 40 files pass (run in two halves). The build works. What the forms send
+  was also checked against the server's own validation rules. No server file changed, so the server tests
+  were not run again.
+- Checked by hand by the owner in a browser: all nine steps worked, including the location button, the
+  guarantor phone rule and reopening saved pages.
+- Not verified yet: NVDA on these pages (6.6).

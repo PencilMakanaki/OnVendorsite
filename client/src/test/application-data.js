@@ -39,3 +39,23 @@ export const savedBank = {
   accountName: 'Ada Obi',
   accountNumber: { provided: true, masked: '****6789' },
 };
+
+export const savedBusiness = {
+  businessName: 'Test Shop',
+  cacNumber: 'RC 12345',
+  registrationType: 'limited_company',
+  businessAddress: { line1: '2 Test Road', city: 'Ibadan', state: 'Oyo' },
+  gps: { latitude: 7.3775, longitude: 3.947 },
+  categorySlug: 'fashion',
+  categoryName: 'Fashion',
+  tin: '12345-0001',
+};
+
+export const savedGuarantors = {
+  first: {
+    name: 'Bola Test',
+    phone: { provided: true, masked: '****4567' },
+    address: { provided: true },
+  },
+  second: { name: null, phone: { provided: false }, address: { provided: false } },
+};

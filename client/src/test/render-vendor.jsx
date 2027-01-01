@@ -11,13 +11,20 @@ export const vendorSession = (options) => ({
   portal: 'vendor',
 });
 
+export const testCategories = [
+  { slug: 'fashion', name: 'Fashion' },
+  { slug: 'electronics', name: 'Electronics' },
+];
+
 const signedOut = errorReply(401, { code: 'UNAUTHENTICATED', message: 'Please log in.' });
 
-// "session" is null for a signed-out visitor. "application" answers GET /vendor/application.
+// "session" is null for a signed-out visitor. "application" answers GET /vendor/application
+// and "categories" answers GET /public/categories.
 export function renderVendor({
   entry = '/',
   session = null,
   application = async () => okReply({ application: null }),
+  categories = async () => okReply({ categories: testCategories }),
   post,
 } = {}) {
   const user = userEvent.setup();
@@ -25,6 +32,7 @@ export function renderVendor({
   api.get = vi.fn(async (path) => {
     if (path === '/auth/session') return session ? okReply(session) : signedOut;
     if (path === '/vendor/application') return application();
+    if (path === '/public/categories') return categories();
     throw new Error(`Unexpected GET ${path}`);
   });
   const view = render(

@@ -1,7 +1,17 @@
 // A native list, with the same label, hint and error pattern as TextField.
 // "options" is a list of { value, label }. A saved value that is not in the list is still
-// offered, so opening and saving a form can never change it silently.
-export default function SelectField({ id, label, hint, error, options, value, onChange, ...rest }) {
+// offered, so opening and saving a form can never change it silently. "unknownLabel" is how that value reads.
+export default function SelectField({
+  id,
+  label,
+  hint,
+  error,
+  options,
+  value,
+  unknownLabel = value,
+  onChange,
+  ...rest
+}) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
@@ -34,7 +44,7 @@ export default function SelectField({ id, label, hint, error, options, value, on
         {...rest}
       >
         <option value="">Choose from the list</option>
-        {!known && <option value={value}>{value}</option>}
+        {!known && <option value={value}>{unknownLabel}</option>}
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
