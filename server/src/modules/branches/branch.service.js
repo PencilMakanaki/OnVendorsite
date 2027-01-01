@@ -1,7 +1,5 @@
-import mongoose from 'mongoose';
 import { env } from '../../config/env.js';
-import { recordAudit } from '../audit/audit.service.js';
-import { Store } from '../stores/store.model.js';
+import { changeStore } from '../stores/store-change.js';
 import { Branch } from './branch.model.js';
 import { branchDetails } from './branch.presenter.js';
 
@@ -18,39 +16,16 @@ export function listBranches(storeId) {
   return Branch.find({ storeId }).sort({ main: -1, status: -1, nameKey: 1 });
 }
 
-// Every change to a store's branches runs here. Counting the change on the store makes two
-// simultaneous changes take turns, so the limit, the names and the main branch stay right.
-// "work" gets { store, session, audit } and returns the outcome. It can run more than once.
-async function changeBranches({ vendor, ip }, work) {
-  const session = await mongoose.startSession();
-  let outcome;
-  try {
-    await session.withTransaction(async () => {
-      const store = await Store.findOneAndUpdate(
-        { vendorId: vendor._id, status: 'active' },
-        { $inc: { branchChanges: 1 } },
-        { session, timestamps: false }
-      );
-      if (!store) {
-        outcome = { status: 'not_active' };
-        return;
-      }
-      const audit = (action, branch, details = {}) =>
-        recordAudit({
-          actor: vendor,
-          action,
-          targetType: 'branch',
-          targetId: branch._id,
-          details: { storeId: String(store._id), ...details },
-          ip,
-          session,
-        });
-      outcome = await work({ store, session, audit });
-    });
-  } finally {
-    await session.endSession();
-  }
-  return outcome;
+// Changes take turns (see changeStore), so the limit, the names and the main branch stay right.
+function changeBranches(who, work) {
+  return changeStore(who, ({ store, session, audit }) =>
+    work({
+      store,
+      session,
+      audit: (action, branch, details = {}) =>
+        audit(action, 'branch', branch._id, { storeId: String(store._id), ...details }),
+    })
+  );
 }
 
 // Another vendor's branch is simply not found.

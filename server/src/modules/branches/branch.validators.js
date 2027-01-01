@@ -1,17 +1,8 @@
 import { z } from 'zod';
+import { plainLine as line } from '../../utils/plain-text.js';
 import { emailField } from '../auth/auth.validators.js';
 import { normalisePhone } from '../auth/phone.js';
 import { DAYS, NIGERIAN_STATES, NIGERIA_AREA, TIME_PATTERN } from './branch.constants.js';
-
-const CONTROL = /[\u0000-\u001F\u007F]/;
-
-const line = (label, max) =>
-  z
-    .string({ message: `${label} is required.` })
-    .transform((value) => value.replace(/\s+/g, ' ').trim())
-    .refine((value) => value.length > 0, `${label} is required.`)
-    .refine((value) => value.length <= max, `${label} must be ${max} characters or fewer.`)
-    .refine((value) => !CONTROL.test(value), `${label} has characters that cannot be used.`);
 
 const coordinate = (label, { min, max }) =>
   z

@@ -12,6 +12,7 @@ import {
   upload,
 } from './document.controller.js';
 import * as branches from '../branches/branch.controller.js';
+import * as media from '../media/media.controller.js';
 import { saveProfile, showStore } from '../stores/store.controller.js';
 import { SECTIONS } from './application.constants.js';
 import { requirePortal } from '../../middleware/portal.js';
@@ -84,6 +85,25 @@ export function createVendorRouter(rateLimits) {
   router.post('/store/branches/:branchId/close', ...branchGuards, branches.close);
   router.post('/store/branches/:branchId/reopen', ...branchGuards, branches.reopen);
   router.post('/store/branches/:branchId/make-main', ...branchGuards, branches.makeMain);
+
+  // Pictures. Order matters, as for documents: everything is checked before the file is read.
+  const mediaLimit = rateLimit({ action: 'media-save', ...rateLimits.applicationSave });
+  const mediaUploadLimit = rateLimit({ action: 'media-upload', ...rateLimits.documentUpload });
+  const mediaGuards = [mediaLimit, ...guards, requireActiveStore];
+  router.get('/store/media', ...guards, media.list);
+  router.post(
+    '/store/media',
+    mediaUploadLimit,
+    ...guards,
+    requireActiveStore,
+    media.checkBeforeUpload,
+    readFileBody,
+    media.upload
+  );
+  router.post('/store/media/:mediaId', ...mediaGuards, media.describe);
+  router.post('/store/media/:mediaId/remove', ...mediaGuards, media.remove);
+  router.post('/store/logo', ...mediaGuards, media.chooseLogo);
+  router.post('/store/banner', ...mediaGuards, media.chooseBanner);
 
   return router;
 }

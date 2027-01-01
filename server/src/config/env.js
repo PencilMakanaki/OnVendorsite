@@ -72,15 +72,14 @@ function readLoginMaxDelay() {
   return value;
 }
 
-const DEFAULT_MAX_BRANCHES = 20;
-
-function readMaxBranches() {
-  const raw = process.env.MAX_BRANCHES_PER_STORE;
-  if (raw === undefined || raw === '') return DEFAULT_MAX_BRANCHES;
+// How many of something one store can have.
+function readStoreLimit(name, standard, highest) {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return standard;
 
   const value = Number(raw);
-  if (!Number.isInteger(value) || value < 1 || value > 1000) {
-    throw new Error('MAX_BRANCHES_PER_STORE must be a whole number from 1 to 1000.');
+  if (!Number.isInteger(value) || value < 1 || value > highest) {
+    throw new Error(`${name} must be a whole number from 1 to ${highest}.`);
   }
   return value;
 }
@@ -121,7 +120,8 @@ export const env = {
   portalOrigins: parsePortalOrigins(process.env, nodeEnv),
   cookieSecure: nodeEnv === 'production',
   loginMaxDelaySeconds: readLoginMaxDelay(),
-  maxBranchesPerStore: readMaxBranches(),
+  maxBranchesPerStore: readStoreLimit('MAX_BRANCHES_PER_STORE', 20, 1000),
+  maxMediaPerStore: readStoreLimit('MAX_MEDIA_PER_STORE', 200, 10000),
   trustProxy: readTrustProxy(nodeEnv),
   rateLimits: parseRateLimits(process.env),
 };

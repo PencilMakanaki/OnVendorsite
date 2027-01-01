@@ -978,3 +978,11 @@ server, 7.6 product pages, 7.7 stock photo search, 7.8 public store and product 
 - Checked by hand by the owner: all nine steps worked (the empty form, filling in from the application, adding
   two branches, a name already used, hours past midnight, the main branch, closing, reopening and editing).
 - Not verified yet: NVDA (postponed, decision 153).
+
+### 7.4a: pictures on the server (1 January 2027)
+- Built (decision 157): picture storage, checking and copying with the new library sharp, the picture library,
+  the logo and the banner, and the public address of a picture. Branches now use the same turn-taking code.
+- Server tests: 608 in 57 files pass (run in two halves, with separate databases and folders). An earlier run was
+  spoiled because the computer went to sleep, and was started again from the beginning.
+- Open: npm audit reports a moderate problem in the MongoDB driver, which was there before. It is about OIDC
+  login, which we do not use. Updating it is a separate step.

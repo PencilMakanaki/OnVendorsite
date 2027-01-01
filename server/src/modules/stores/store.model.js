@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import {
+  BANNER_POSITIONS,
   MAX_ABOUT_LENGTH,
   MAX_SHORT_DESCRIPTION_LENGTH,
   MAX_SLUG_LENGTH,
@@ -37,8 +38,12 @@ const storeSchema = new mongoose.Schema(
     // Written by the vendor, as plain text (decision 155).
     shortDescription: { type: String, maxlength: MAX_SHORT_DESCRIPTION_LENGTH },
     about: { type: String, maxlength: MAX_ABOUT_LENGTH },
-    // Counts changes to the branches, so that they take turns (see branch.service.js).
-    branchChanges: { type: Number },
+    // Pictures from the store's own library (decision 157).
+    logoId: { type: mongoose.Schema.Types.ObjectId, ref: 'MediaAsset' },
+    bannerId: { type: mongoose.Schema.Types.ObjectId, ref: 'MediaAsset' },
+    bannerPosition: { type: String, enum: [...BANNER_POSITIONS] },
+    // Counts changes, so that they take turns (see store-change.js).
+    changes: { type: Number },
     status: { type: String, required: true, enum: [...STORE_STATUSES], default: 'active' },
   },
   { timestamps: true }

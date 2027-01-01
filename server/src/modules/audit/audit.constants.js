@@ -15,11 +15,16 @@ export const AUDIT_ACTIONS = Object.freeze([
   'sensitive.revealed',
   'store.created',
   'store.profile_updated',
+  'store.logo_changed',
+  'store.banner_changed',
   'branch.added',
   'branch.updated',
   'branch.closed',
   'branch.reopened',
   'branch.made_main',
+  'media.uploaded',
+  'media.described',
+  'media.deleted',
 ]);
 
-export const AUDIT_TARGET_TYPES = Object.freeze(['application', 'document', 'store', 'branch', 'user', 'system']);
+export const AUDIT_TARGET_TYPES = Object.freeze(['application', 'document', 'store', 'branch', 'media', 'user', 'system']);

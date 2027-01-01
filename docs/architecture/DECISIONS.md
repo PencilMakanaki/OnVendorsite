@@ -1039,3 +1039,21 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     catches swapped numbers. The audit log records which details changed, never what they say. Nobody checks
     a new branch yet, so each is marked "not checked". Before launch we must decide whether customers may see
     unchecked branches. Stock per branch is Phase 8 and delivery availability is Phase 13.
+
+## Approved 1 January 2027 (7.4: pictures, the library, logo and banner)
+
+157. **Shop pictures:** during development they are kept in a folder on this computer
+    (server/storage/images, ignored by Git), behind one replaceable part (providers/images). Cloudinary, which
+    the blueprint names, is connected before launch, after checking its prices and terms again. Shop pictures
+    never share storage with the encrypted identity documents. Anyone with a picture's long random address can
+    open it, and the upload page says so. A vendor uploads a JPEG, PNG or WebP of up to 8 MB, each side at
+    least 200 pixels and at most 50 million pixels in all. The library sharp really opens it, turns it the
+    right way up and makes three WebP copies (400, 1,000 and 2,000 pixels at most). The original is not kept,
+    and hidden details such as the place where it was taken are removed. Two pictures are worked on at a time,
+    to protect the server's memory. Every picture needs a description for people who cannot see it. Because
+    the file is the whole request body, the description is sent in the address. A store can keep 200 pictures
+    (MAX_MEDIA_PER_STORE). The logo is shown whole in a square. For the banner the vendor chooses the top,
+    middle or bottom, because freehand cropping is hard with a keyboard or screen reader. A picture in use
+    cannot be deleted. Changes that depend on each other in one store take turns (changeStore, now also used
+    for branches). Changes from the blueprint: deleting is a POST, "replace" means choosing another picture,
+    and promotional banners and category images wait for the features that use them.

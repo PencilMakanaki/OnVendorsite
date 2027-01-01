@@ -87,6 +87,8 @@ describe('creating the store on approval', () => {
       categoryName: 'Electronics',
       shortDescription: '',
       about: '',
+      logo: null,
+      banner: null,
       status: 'active',
       createdAt: stores[0].createdAt.toISOString(),
     });

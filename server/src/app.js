@@ -8,6 +8,7 @@ import { createVendorRouter } from './modules/vendors/vendor.routes.js';
 import { createReviewRouter } from './modules/review/review.routes.js';
 import { createAgentRouter } from './modules/agent/agent.routes.js';
 import { createPublicRouter } from './modules/catalog/category.routes.js';
+import { showPublicImage } from './modules/media/media.controller.js';
 import { securityHeaders } from './middleware/security-headers.js';
 import { createCors } from './middleware/cors.js';
 import { notFoundHandler, errorHandler } from './middleware/error-handler.js';
@@ -45,6 +46,7 @@ export function createApp(options = {}) {
   app.use('/api/v1/vendor', createVendorRouter(rateLimits));
   app.use('/api/v1/review', createReviewRouter(rateLimits));
   app.use('/api/v1/agent', createAgentRouter(rateLimits));
+  app.get('/api/v1/public/images/:key/:size', showPublicImage);
   app.use('/api/v1/public', createPublicRouter());
 
   app.use(notFoundHandler);
