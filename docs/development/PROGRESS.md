@@ -928,6 +928,7 @@ Product gaps:
 - Also checked once with a temporary test: the real client code sent and withdrew an application through the
   real server code, with a voter's card that has no expiry date.
 - Note: an earlier server run stopped because the computer's disk was full (MongoDB needs 500 MB free).
-- Checked by hand by the owner in a browser: checking, fixing, sending, withdrawing and starting a new
-  application worked.
-- Not verified yet: a lost connection while sending in a real browser, and NVDA (6.6).
+- Checked by hand by the owner in a browser: checking, fixing, sending and withdrawing worked. The database
+  shows the sending and the withdrawal.
+- Not verified yet: starting a new application after a withdrawal in a real browser (the database showed none
+  when this was written; the automated tests cover it), a lost connection while sending in a real browser, and NVDA (6.6).
