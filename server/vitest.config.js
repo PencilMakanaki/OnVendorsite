@@ -36,6 +36,7 @@ export default defineConfig({
       RATE_LIMIT_INVITATION_ACCEPT_MAX: '100000',
       RATE_LIMIT_DOCUMENT_UPLOAD_MAX: '100000',
       RATE_LIMIT_APPLICATION_SAVE_MAX: '100000',
+      MAX_BRANCHES_PER_STORE: '',
       // Empty means "use the default", so a value in .env can never leak into the tests
       // (decision 140).
       ORIGINS_STOREFRONT: '',

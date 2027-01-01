@@ -962,3 +962,9 @@ server, 7.6 product pages, 7.7 stock photo search, 7.8 public store and product 
 - Checked by hand by the owner: all eight steps worked (the home page, saving, the warning about unsaved changes,
   a text that is too long, and clearing a description).
 - Not verified yet: NVDA (postponed, decision 153).
+
+### 7.3a: branches on the server (1 January 2027)
+- Built (decision 156): the branch record, its rules, and the addresses under /api/v1/vendor/store/branches to
+  list, add, edit, close, reopen and choose the main branch. No screen uses them yet (7.3b).
+- Server tests: 582 in 54 files pass (run in two halves, with separate databases and folders). Afterwards one
+  small correction was made to an hours message, and only the 20 branch tests were run again. They pass.

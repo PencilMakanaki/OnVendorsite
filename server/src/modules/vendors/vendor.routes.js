@@ -11,6 +11,7 @@ import {
   requireKnownKind,
   upload,
 } from './document.controller.js';
+import * as branches from '../branches/branch.controller.js';
 import { saveProfile, showStore } from '../stores/store.controller.js';
 import { SECTIONS } from './application.constants.js';
 import { requirePortal } from '../../middleware/portal.js';
@@ -74,6 +75,15 @@ export function createVendorRouter(rateLimits) {
   const storeLimit = rateLimit({ action: 'store-save', ...rateLimits.applicationSave });
   router.get('/store', ...guards, showStore);
   router.post('/store/profile', storeLimit, ...guards, requireActiveStore, saveProfile);
+
+  const branchLimit = rateLimit({ action: 'branch-save', ...rateLimits.applicationSave });
+  const branchGuards = [branchLimit, ...guards, requireActiveStore];
+  router.get('/store/branches', ...guards, branches.list);
+  router.post('/store/branches', ...branchGuards, branches.add);
+  router.post('/store/branches/:branchId', ...branchGuards, branches.update);
+  router.post('/store/branches/:branchId/close', ...branchGuards, branches.close);
+  router.post('/store/branches/:branchId/reopen', ...branchGuards, branches.reopen);
+  router.post('/store/branches/:branchId/make-main', ...branchGuards, branches.makeMain);
 
   return router;
 }

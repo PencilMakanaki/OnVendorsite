@@ -72,6 +72,19 @@ function readLoginMaxDelay() {
   return value;
 }
 
+const DEFAULT_MAX_BRANCHES = 20;
+
+function readMaxBranches() {
+  const raw = process.env.MAX_BRANCHES_PER_STORE;
+  if (raw === undefined || raw === '') return DEFAULT_MAX_BRANCHES;
+
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 1 || value > 1000) {
+    throw new Error('MAX_BRANCHES_PER_STORE must be a whole number from 1 to 1000.');
+  }
+  return value;
+}
+
 // How many proxies sit between the internet and this server. Zero means none.
 function readTrustProxy(nodeEnv) {
   const raw = process.env.TRUST_PROXY;
@@ -108,6 +121,7 @@ export const env = {
   portalOrigins: parsePortalOrigins(process.env, nodeEnv),
   cookieSecure: nodeEnv === 'production',
   loginMaxDelaySeconds: readLoginMaxDelay(),
+  maxBranchesPerStore: readMaxBranches(),
   trustProxy: readTrustProxy(nodeEnv),
   rateLimits: parseRateLimits(process.env),
 };

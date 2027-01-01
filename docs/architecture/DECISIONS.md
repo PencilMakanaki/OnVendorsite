@@ -1024,3 +1024,18 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     explain it, because cutting pasted text silently would lose it. The character count is announced only
     near the limit, after a pause. The approval email now invites the vendor to log in and set up the store.
     Contact details wait for branches (7.3) and the logo and banner for 7.4.
+
+## Approved 1 January 2027 (7.3: branches)
+
+156. **Branches:** a store has up to 20 branches (MAX_BRANCHES_PER_STORE), each with a name that is unique in
+    the store, an address, a map location, a phone number, an optional email and opening hours. A day is
+    closed, open all day, or open between two half-hour times in Nigerian time, and a closing time before the
+    opening time is on the next day. The first open branch is the main one, and the vendor can choose another.
+    A branch is closed and reopened but never deleted, because stock and orders will point to it. The main
+    branch can be closed only when it is the only open one. Nothing is copied from the application by itself,
+    because that address may be private: the vendor can ask for it when adding the first branch. Changes to
+    one store's branches take turns in the database, and an index allows only one main branch. The location
+    is GeoJSON with a 2dsphere index, for a later "near me" search, and must be roughly inside Nigeria, which
+    catches swapped numbers. The audit log records which details changed, never what they say. Nobody checks
+    a new branch yet, so each is marked "not checked". Before launch we must decide whether customers may see
+    unchecked branches. Stock per branch is Phase 8 and delivery availability is Phase 13.

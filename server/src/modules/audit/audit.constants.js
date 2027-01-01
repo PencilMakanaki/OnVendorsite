@@ -15,6 +15,11 @@ export const AUDIT_ACTIONS = Object.freeze([
   'sensitive.revealed',
   'store.created',
   'store.profile_updated',
+  'branch.added',
+  'branch.updated',
+  'branch.closed',
+  'branch.reopened',
+  'branch.made_main',
 ]);
 
-export const AUDIT_TARGET_TYPES = Object.freeze(['application', 'document', 'store', 'user', 'system']);
+export const AUDIT_TARGET_TYPES = Object.freeze(['application', 'document', 'store', 'branch', 'user', 'system']);

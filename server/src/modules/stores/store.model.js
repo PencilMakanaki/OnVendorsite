@@ -37,6 +37,8 @@ const storeSchema = new mongoose.Schema(
     // Written by the vendor, as plain text (decision 155).
     shortDescription: { type: String, maxlength: MAX_SHORT_DESCRIPTION_LENGTH },
     about: { type: String, maxlength: MAX_ABOUT_LENGTH },
+    // Counts changes to the branches, so that they take turns (see branch.service.js).
+    branchChanges: { type: Number },
     status: { type: String, required: true, enum: [...STORE_STATUSES], default: 'active' },
   },
   { timestamps: true }
