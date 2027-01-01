@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { checkAccessibility } from '../../test/axe.js';
-import { applicationData, storeData } from '../../test/application-data.js';
+import { applicationData, branchData, branchListing, storeData } from '../../test/application-data.js';
 import { errorReply, okReply } from '../../test/fake-api.js';
 import { renderVendor, vendorSession } from '../../test/render-vendor.jsx';
 
@@ -44,6 +44,19 @@ describe('the store on the home page', () => {
     expect(await screen.findByText(/Your store is suspended/)).toBeInTheDocument();
     expect(valueOf('Status')).toHaveTextContent('Suspended');
     expect(screen.queryByRole('link', { name: /Edit/ })).not.toBeInTheDocument();
+  });
+
+  it('counts the branches and links to them, also when the store is suspended', async () => {
+    const list = [branchData(), branchData({ id: 'b2', status: 'closed' })];
+    const branches = async () => okReply(branchListing(list));
+    const first = home({ branches });
+    expect(await screen.findByRole('link', { name: 'Manage your branches' })).toHaveAttribute('href', '/store/branches');
+    expect(valueOf('Branches')).toHaveTextContent('1 open, 1 closed');
+    first.unmount();
+
+    home({ store: storeData({ status: 'suspended' }) });
+    expect(await screen.findByRole('link', { name: 'See your branches' })).toBeInTheDocument();
+    expect(valueOf('Branches')).toHaveTextContent('None added yet');
   });
 
   it('is honest when an approved vendor has no store', async () => {

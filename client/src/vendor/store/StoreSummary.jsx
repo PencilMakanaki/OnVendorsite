@@ -2,7 +2,24 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { useLoad } from '../../hooks/useLoad.js';
 import LoadProblem from '../application/LoadProblem.jsx';
+import { BRANCHES_PATH, loadBranches } from '../branches/branch-form.js';
 import { STORE_PATH, SUSPENDED_TEXT, loadStore, storeStatus } from './store-form.js';
+
+// The branches are asked for only when there is a store. Both must load, or neither counts.
+async function loadStoreAndBranches(api) {
+  const result = await loadStore(api);
+  if (!result.ok || !result.data.store) return result;
+  const branches = await loadBranches(api);
+  if (!branches.ok) return branches;
+  return { ok: true, data: { store: result.data.store, branches: branches.data.branches } };
+}
+
+function branchCount(branches) {
+  if (branches.length === 0) return 'None added yet';
+  const open = branches.filter((branch) => branch.status === 'open').length;
+  const closed = branches.length - open;
+  return `${open} open${closed > 0 ? `, ${closed} closed` : ''}`;
+}
 
 const added = (text) => (text ? 'Added' : 'Not added yet');
 
@@ -14,7 +31,7 @@ function statusLine(store) {
 
 // The store part of an approved vendor's home page.
 export default function StoreSummary({ api }) {
-  const { loading, failure, recovered, data, reload } = useLoad(api, loadStore);
+  const { loading, failure, recovered, data, reload } = useLoad(api, loadStoreAndBranches);
   const headingRef = useRef(null);
   const store = data?.store ?? null;
   const loaded = !loading && failure === null;
@@ -49,12 +66,19 @@ export default function StoreSummary({ api }) {
             <dd>{added(store.shortDescription)}</dd>
             <dt>About your store</dt>
             <dd>{added(store.about)}</dd>
+            <dt>Branches</dt>
+            <dd>{branchCount(data.branches)}</dd>
           </dl>
           {store.status === 'active' && (
             <p>
               <Link to={STORE_PATH}>Edit your store profile</Link>
             </p>
           )}
+          <p>
+            <Link to={BRANCHES_PATH}>
+              {store.status === 'active' ? 'Manage your branches' : 'See your branches'}
+            </Link>
+          </p>
         </>
       )}
     </section>

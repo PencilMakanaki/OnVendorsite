@@ -968,3 +968,13 @@ server, 7.6 product pages, 7.7 stock photo search, 7.8 public store and product 
   list, add, edit, close, reopen and choose the main branch. No screen uses them yet (7.3b).
 - Server tests: 582 in 54 files pass (run in two halves, with separate databases and folders). Afterwards one
   small correction was made to an hours message, and only the 20 branch tests were run again. They pass.
+
+### 7.3b: the branch pages (1 January 2027)
+- Built (decision 156): the list of branches, the page that adds or edits one, and the number of branches on the
+  home page. A button copies Monday's hours to the other weekdays. After a lost connection while adding, the
+  page reads the real list before it says whether the branch was added.
+- Client tests: 452 in 51 files pass (run in two halves). The build works. What the form sends, and the problems
+  it finds, were also compared once with the server's own rules.
+- Checked by hand by the owner: all nine steps worked (the empty form, filling in from the application, adding
+  two branches, a name already used, hours past midnight, the main branch, closing, reopening and editing).
+- Not verified yet: NVDA (postponed, decision 153).

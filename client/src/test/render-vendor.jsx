@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
 import VendorApp from '../vendor/VendorApp.jsx';
-import { documentListing } from './application-data.js';
+import { branchListing, documentListing } from './application-data.js';
 import { createFakeApi, customerUser, errorReply, okReply, sessionData } from './fake-api.js';
 
 export const vendorUser = { ...customerUser, role: 'vendor' };
@@ -21,7 +21,7 @@ const signedOut = errorReply(401, { code: 'UNAUTHENTICATED', message: 'Please lo
 
 // "session" is null for a signed-out visitor. "application" answers GET /vendor/application
 // "categories" answers GET /public/categories, "documents" GET /vendor/application/documents,
-// "store" GET /vendor/store, and "checks" and "history" the addresses with those names.
+// "store" GET /vendor/store, "branches" GET /vendor/store/branches, and "checks" and "history" the addresses with those names.
 export function renderVendor({
   entry = '/',
   session = null,
@@ -31,6 +31,7 @@ export function renderVendor({
   history = async () => okReply({ history: [] }),
   documents = async () => okReply(documentListing()),
   store = async () => okReply({ store: null }),
+  branches = async () => okReply(branchListing()),
   post,
   upload,
 } = {}) {
@@ -45,6 +46,7 @@ export function renderVendor({
     if (path === '/vendor/application/checks') return checks();
     if (path === '/vendor/application/history') return history();
     if (path === '/vendor/store') return store();
+    if (path === '/vendor/store/branches') return branches();
     throw new Error(`Unexpected GET ${path}`);
   });
   const view = render(

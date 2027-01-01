@@ -23,6 +23,8 @@ import GuarantorsPage from './application/GuarantorsPage.jsx';
 import PersonalPage from './application/PersonalPage.jsx';
 import SendPage from './application/SendPage.jsx';
 import WithdrawPage from './application/WithdrawPage.jsx';
+import BranchFormPage from './branches/BranchFormPage.jsx';
+import BranchesPage from './branches/BranchesPage.jsx';
 import StorePage from './store/StorePage.jsx';
 
 // Vendors land on the page with their application status (decision 146).
@@ -71,6 +73,12 @@ export default function VendorApp({ api = vendorApi }) {
           <Route path="application/send" element={signedInOnly(<SendPage api={api} />)} />
           <Route path="application/withdraw" element={signedInOnly(<WithdrawPage api={api} />)} />
           <Route path="store" element={signedInOnly(<StorePage api={api} />)} />
+          <Route path="store/branches" element={signedInOnly(<BranchesPage api={api} />)} />
+          <Route path="store/branches/new" element={signedInOnly(<BranchFormPage api={api} />)} />
+          <Route
+            path="store/branches/:branchId"
+            element={signedInOnly(<BranchFormPage api={api} />)}
+          />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="*" element={<NotFoundPage />} />

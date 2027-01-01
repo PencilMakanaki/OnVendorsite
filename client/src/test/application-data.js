@@ -101,3 +101,36 @@ export const storeData = (overrides = {}) => ({
   createdAt: '2027-01-01T12:00:00.000Z',
   ...overrides,
 });
+
+const weekday = { kind: 'hours', open: '09:00', close: '18:00' };
+
+// A branch as the API sends it (toVendorBranch on the server).
+export const branchData = (overrides = {}) => ({
+  id: 'b1',
+  name: 'Ikeja shop',
+  address: { line1: '1 Test Street', city: 'Ikeja', state: 'Lagos' },
+  location: { latitude: 6.6018, longitude: 3.3515 },
+  phone: '+2348031234567',
+  email: '',
+  hours: {
+    monday: weekday,
+    tuesday: weekday,
+    wednesday: weekday,
+    thursday: weekday,
+    friday: { kind: 'hours', open: '18:00', close: '02:00' },
+    saturday: { kind: 'all_day' },
+    sunday: { kind: 'closed' },
+  },
+  status: 'open',
+  main: false,
+  checkStatus: 'not_checked',
+  ...overrides,
+});
+
+// What GET /vendor/store/branches answers.
+export const branchListing = (branches = [], overrides = {}) => ({
+  branches,
+  limit: 20,
+  canEdit: true,
+  ...overrides,
+});
