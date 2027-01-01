@@ -1,15 +1,12 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
-import Page from '../../components/Page.jsx';
+import { useNavigate } from 'react-router';
 import Alert from '../../components/Alert.jsx';
 import Button from '../../components/Button.jsx';
 import ErrorSummary from '../../components/ErrorSummary.jsx';
 import { splitServerError, toSummary } from '../../features/account/form-helpers.js';
 import { useUnsavedWarning } from '../../hooks/useUnsavedWarning.js';
-import LoadProblem from './LoadProblem.jsx';
-import SavedNote from './SavedNote.jsx';
-import { LIST_PATH, pathAfter, sectionPath, sectionTitle } from './sections.js';
-import { useApplication } from './useApplication.js';
+import SectionFrame from './SectionFrame.jsx';
+import { LIST_PATH, pathAfter, sectionPath } from './sections.js';
 
 function SectionForm({ api, section, application, extra, form, onClosed, children }) {
   const navigate = useNavigate();
@@ -99,47 +96,22 @@ function SectionForm({ api, section, application, extra, form, onClosed, childre
   );
 }
 
-// "form" is { fields, toValues, problems, toBody, loadExtra } for one section. The form appears only
-// after the saved details have loaded, because saving a half-loaded form would clear them.
+// "form" is { fields, toValues, problems, toBody, loadExtra } for one section.
 export default function SectionPage({ api, section, form, children }) {
-  const { loading, failure, recovered, application, extra, reload } = useApplication(
-    api,
-    form.loadExtra
-  );
-  const [closed, setClosed] = useState(0);
-  const location = useLocation();
-  const loaded = !loading && failure === null;
-  const editable = loaded && Boolean(application?.canEdit) && closed === 0;
-
   return (
-    <Page title={sectionTitle(section)} focusSignal={recovered + closed}>
-      <p>
-        <Link to={LIST_PATH}>Back to your application</Link>
-      </p>
-      <SavedNote section={location.state?.saved} />
-      <div role="status">{loading && <p>Loading your details…</p>}</div>
-      <LoadProblem failure={failure} loading={loading} onRetry={reload}>
-        We could not load your details. Please try again.
-      </LoadProblem>
-      {loaded && !editable && (
-        <p>
-          {application
-            ? 'This application cannot be changed right now.'
-            : 'You have not started an application. You can start one from the home page.'}
-        </p>
-      )}
-      {editable && (
+    <SectionFrame api={api} section={section} loadExtra={form.loadExtra}>
+      {({ application, extra, close }) => (
         <SectionForm
           api={api}
           section={section}
           application={application}
           extra={extra}
           form={form}
-          onClosed={() => setClosed((n) => n + 1)}
+          onClosed={close}
         >
           {children}
         </SectionForm>
       )}
-    </Page>
+    </SectionFrame>
   );
 }

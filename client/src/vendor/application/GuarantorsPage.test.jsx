@@ -30,7 +30,7 @@ describe('GuarantorsPage', () => {
     expect(second.getByLabelText('Phone number')).toHaveAccessibleDescription('For example 08031234567.');
   });
 
-  it('saves the second person without touching the first, then returns to the list', async () => {
+  it('saves the second person without touching the first, then goes to the documents', async () => {
     const { user, api } = setup();
     const second = await group('Second guarantor');
     await user.type(second.getByLabelText('Full name'), 'Chidi Test');
@@ -38,7 +38,7 @@ describe('GuarantorsPage', () => {
     await save(user);
 
     expect(await screen.findByText(/Guarantors saved/)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Your application' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Documents' })).toBeInTheDocument();
     expect(api.post).toHaveBeenCalledWith('/vendor/application/guarantors', {
       first: { name: 'Bola Test', phone: '', address: '' },
       second: { name: 'Chidi Test', phone: '08031234567', address: '' },

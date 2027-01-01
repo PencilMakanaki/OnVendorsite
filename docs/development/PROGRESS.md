@@ -906,3 +906,14 @@ Product gaps:
 - Checked by hand by the owner in a browser: all nine steps worked, including the location button, the
   guarantor phone rule and reopening saved pages.
 - Not verified yet: NVDA on these pages (6.6).
+
+### 6.5d: document upload (1 January 2027)
+- Built (decision 151): the documents page, an upload method in the API client (raw file, 2-minute limit), and
+  the progress of required documents in the section list. No server file changed.
+- Test result: 368 client tests in 43 files pass (run in two halves). The build works.
+- Also checked once with a temporary test: the real client code sent files to the real server code (every
+  kind, replacing, too many files, a file of exactly 8 MB, removing, a wrong format) on a temporary database.
+  The full server tests were not run again.
+- Checked by hand by the owner in a browser: all nine steps worked (uploading, refusals, replacing, the limit
+  of two ID files, keeping, removing, refreshing and the progress count).
+- Not verified yet: a slow or lost connection in a real browser, and NVDA (6.6).

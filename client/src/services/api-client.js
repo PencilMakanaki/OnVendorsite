@@ -1,4 +1,6 @@
 const DEFAULT_TIMEOUT_MS = 15000;
+// Only for sending files, which can take long on a slow connection (decision 141).
+const DEFAULT_UPLOAD_TIMEOUT_MS = 120000;
 const DEFAULT_RETRY_DELAY_MS = 400;
 
 function parseRetryAfter(value) {
@@ -37,6 +39,7 @@ export function createApiClient({
   portal = 'storefront',
   fetchImpl,
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  uploadTimeoutMs = DEFAULT_UPLOAD_TIMEOUT_MS,
   retryDelayMs = DEFAULT_RETRY_DELAY_MS,
 }) {
   if (!baseUrl) throw new Error('createApiClient needs a baseUrl.');
@@ -59,18 +62,21 @@ export function createApiClient({
     for (const listener of lostListeners) listener();
   }
 
-  async function send(method, path, body) {
+  // "file" means the body is a file, sent exactly as it is instead of as JSON.
+  async function send(method, path, body, file = false) {
     const headers = { Accept: 'application/json', 'X-Portal': portal };
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (body !== undefined) {
+      headers['Content-Type'] = file ? 'application/octet-stream' : 'application/json';
+    }
     if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken;
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timer = setTimeout(() => controller.abort(), file ? uploadTimeoutMs : timeoutMs);
     try {
       const response = await doFetch(`${baseUrl}${path}`, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined || file ? body : JSON.stringify(body),
         credentials: 'include',
         signal: controller.signal,
       });
@@ -102,8 +108,8 @@ export function createApiClient({
     return refreshInFlight;
   }
 
-  async function request(method, path, body, { authenticated = true } = {}) {
-    let result = await send(method, path, body);
+  async function request(method, path, body, { authenticated = true, file = false } = {}) {
+    let result = await send(method, path, body, file);
 
     if (authenticated && result.status === 401) {
       const refreshed = await refreshSession();
@@ -111,7 +117,7 @@ export function createApiClient({
       if (refreshed.ok || refreshed.status === 409) {
         // On a 409 another tab just refreshed, so the new cookies are already here.
         if (!refreshed.ok) await sleep(retryDelayMs);
-        result = await send(method, path, body);
+        result = await send(method, path, body, file);
         if (result.status === 401) sessionLost();
       } else if (refreshed.status === 401) {
         sessionLost();
@@ -124,6 +130,7 @@ export function createApiClient({
   return {
     get: (path, options) => request('GET', path, undefined, options),
     post: (path, body, options) => request('POST', path, body, options),
+    upload: (path, file) => request('POST', path, file, { file: true }),
     clearSession() {
       csrfToken = null;
     },

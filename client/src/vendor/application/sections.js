@@ -1,9 +1,10 @@
-// The four sections in order.
+// The sections in order. The first four are forms, and the last is the file uploads.
 export const SECTIONS = [
   { key: 'personal', title: 'Personal details' },
   { key: 'business', title: 'Business details' },
   { key: 'bank', title: 'Bank details' },
   { key: 'guarantors', title: 'Guarantors' },
+  { key: 'documents', title: 'Documents' },
 ];
 
 export const LIST_PATH = '/application';

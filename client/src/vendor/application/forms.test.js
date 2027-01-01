@@ -68,7 +68,8 @@ describe('the application form rules', () => {
     expect(hasDetails({ ...empty.personal, residentialAddress: {} })).toBe(false);
     expect(hasDetails({ ...empty.bank, accountNumber: { provided: true } })).toBe(true);
     expect(pathAfter('personal')).toBe('/application/business');
-    expect(pathAfter('guarantors')).toBe('/application');
+    expect(pathAfter('guarantors')).toBe('/application/documents');
+    expect(pathAfter('documents')).toBe('/application');
   });
 
   it('send back every saved business and guarantor field', () => {

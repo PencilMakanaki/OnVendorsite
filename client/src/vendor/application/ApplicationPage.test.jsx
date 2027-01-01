@@ -1,22 +1,26 @@
 import { describe, it, expect, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { checkAccessibility } from '../../test/axe.js';
-import { applicationData, savedPersonal } from '../../test/application-data.js';
+import { applicationData, documentListing, savedPersonal, storedFile } from '../../test/application-data.js';
 import { errorReply, okReply } from '../../test/fake-api.js';
 import { renderVendor, vendorSession } from '../../test/render-vendor.jsx';
 
-function setup({ application, load, post, entry = '/application' } = {}) {
+function setup({ application, load, documents, post, entry = '/application' } = {}) {
   return renderVendor({
     entry,
     session: vendorSession(),
     application: load ?? (async () => okReply({ application })),
+    documents,
     post,
   });
 }
 
 describe('ApplicationPage', () => {
   it('lists the sections and says which have something saved', async () => {
-    const { container } = setup({ application: applicationData({ personal: savedPersonal }) });
+    const { container } = setup({
+      application: applicationData({ personal: savedPersonal }),
+      documents: async () => okReply(documentListing([storedFile('1', 'cv')])),
+    });
     const list = await screen.findByRole('link', { name: 'Personal details' });
     expect(list).toHaveAttribute('href', '/application/personal');
     const items = within(screen.getByRole('main')).getAllByRole('listitem').map((item) => item.textContent);
@@ -25,8 +29,9 @@ describe('ApplicationPage', () => {
       'Business details: Not started',
       'Bank details: Not started',
       'Guarantors: Not started',
+      'Documents: 1 of 5 required documents uploaded',
     ]);
-    expect(screen.getByText(/You cannot upload documents or send your application yet/)).toBeInTheDocument();
+    expect(screen.getByText(/You cannot send your application yet/)).toBeInTheDocument();
     expect(await checkAccessibility(container)).toEqual([]);
   });
 

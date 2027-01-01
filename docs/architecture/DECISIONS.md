@@ -969,3 +969,15 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     the form. A saved category that is no longer offered stays selected and says so, and the server asks for
     another one on saving. The location is both numbers or neither. The location button is hidden when the
     browser cannot find a location, fills in the boxes without saving, and says how accurate the location is.
+
+## Approved 1 January 2027 (6.5d: document upload)
+
+151. **The documents page (amends decision 142):** a fifth section at /application/documents, with an ordinary
+    file button and an Upload button for each kind, one upload at a time. Replace is offered only for kinds
+    with a single file. For the government ID and the business photographs the person removes one file and
+    uploads another, because the server cannot swap one of several. Removing asks first. The browser checks
+    the size and the first bytes before sending, to save mobile data, with a separate message for HEIC
+    photos, and the server still decides. After a lost connection the page reloads the list before anyone
+    tries again, because the file may have been stored. The browser warns before closing during an upload.
+    The kinds and formats come from the API. The 8 MB limit is not in its answer, so the client has its own
+    copy of that number, and both must change together.

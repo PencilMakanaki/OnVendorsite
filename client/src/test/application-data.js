@@ -59,3 +59,31 @@ export const savedGuarantors = {
   },
   second: { name: null, phone: { provided: false }, address: { provided: false } },
 };
+
+const ALL = ['jpeg', 'png', 'pdf'];
+const REQUIREMENTS = [
+  { kind: 'passport_photo', label: 'Passport photograph', formats: ['jpeg', 'png'], max: 1 },
+  { kind: 'cv', label: 'CV', formats: ['pdf'], max: 1 },
+  { kind: 'government_id', label: 'Government ID', formats: ALL, max: 2 },
+  { kind: 'cac_certificate', label: 'CAC certificate', formats: ALL, max: 1 },
+  { kind: 'business_photo', label: 'Business photograph', formats: ['jpeg', 'png'], max: 5 },
+];
+
+export const storedFile = (id, kind, overrides = {}) => ({
+  id,
+  kind,
+  format: 'pdf',
+  size: 2202010,
+  uploadedAt: '2027-01-01T12:00:00.000Z',
+  ...overrides,
+});
+
+// What GET /vendor/application/documents answers (buildListing on the server).
+export const documentListing = (documents = []) => ({
+  documents,
+  requirements: REQUIREMENTS.map((rule) => ({
+    ...rule,
+    required: 1,
+    uploaded: documents.filter((document) => document.kind === rule.kind).length,
+  })),
+});

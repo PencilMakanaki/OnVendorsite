@@ -18,6 +18,7 @@ import VendorHomePage from './VendorHomePage.jsx';
 import ApplicationPage from './application/ApplicationPage.jsx';
 import BankPage from './application/BankPage.jsx';
 import BusinessPage from './application/BusinessPage.jsx';
+import DocumentsPage from './application/DocumentsPage.jsx';
 import GuarantorsPage from './application/GuarantorsPage.jsx';
 import PersonalPage from './application/PersonalPage.jsx';
 
@@ -63,6 +64,7 @@ export default function VendorApp({ api = vendorApi }) {
             path="application/guarantors"
             element={signedInOnly(<GuarantorsPage api={api} />)}
           />
+          <Route path="application/documents" element={signedInOnly(<DocumentsPage api={api} />)} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="*" element={<NotFoundPage />} />
