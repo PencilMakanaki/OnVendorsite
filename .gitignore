@@ -29,3 +29,7 @@ server/storage/
 
 # Claude Code notes, kept on this computer only (the repository is public)
 CLAUDE.md
+
+# The blueprint, kept on this computer only (the repository is public)
+/blueprint.*
+/BLUEPRINT.*

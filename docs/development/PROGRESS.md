@@ -936,3 +936,18 @@ Product gaps:
 ### 6.6: postponed (1 January 2027)
 - The NVDA checklist for the vendor portal is written (45 steps) and has not been run. The owner moved it to
   the end of the project (decision 153). It must be done before launch.
+
+## Phase 7: vendor dashboard and products
+
+Parts: 7.1 store on approval, 7.2 dashboard and store profile, 7.3 branches, 7.4 images, 7.5 products on the
+server, 7.6 product pages, 7.7 stock photo search, 7.8 public store and product pages.
+
+### 7.1: the store behind an approved vendor (1 January 2027)
+- Built (decision 154): the store record, created with the approval; GET /api/v1/vendor/store for the vendor's
+  own store; the check that later store features will use (no route uses it yet); and the vendor:approve-test
+  command. No client file changed, so the client tests were not run again.
+- Server tests: 552 in 51 files pass (run in two halves, with separate databases and folders).
+- The real command was also run on a temporary database: it refused a wrong email, a missing email and a
+  database on another computer, changed nothing without a yes, and approved and created the store after a yes.
+- Checked by hand by the owner: all eight steps worked (sending a new application, answering no, approving it
+  with the command, the approved message on the home page, and the refusal to approve twice).

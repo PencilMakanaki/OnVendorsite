@@ -37,6 +37,7 @@ export async function quickApplication(options = {}) {
     status = 'awaiting_assignment',
     submittedAt = new Date(),
     businessName = 'Quick Stores',
+    categorySlug = 'electronics',
     ...rest
   } = options;
   const owner = vendor ?? (await makeUser('vendor'));
@@ -44,7 +45,7 @@ export async function quickApplication(options = {}) {
     vendorId: owner._id,
     status,
     submittedAt,
-    business: { businessName },
+    business: { businessName, categorySlug },
     ...rest,
   });
 }

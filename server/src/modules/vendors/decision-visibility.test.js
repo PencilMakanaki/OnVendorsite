@@ -7,6 +7,7 @@ import { Session } from '../auth/session.model.js';
 import { AuditLog } from '../audit/audit.model.js';
 import { Category } from '../catalog/category.model.js';
 import { seedDefaultCategories } from '../catalog/category.seed.js';
+import { Store } from '../stores/store.model.js';
 import { Application } from './application.model.js';
 import { VendorDocument } from './document.model.js';
 import { call, makeUser, resetVault, sessionFor } from './application-test-helpers.js';
@@ -17,7 +18,7 @@ let staff;
 beforeAll(async () => {
   await connectDatabase();
   await mongoose.connection.dropDatabase();
-  for (const model of [User, Session, Application, VendorDocument, AuditLog, Category, RateLimitCounter]) {
+  for (const model of [User, Session, Application, VendorDocument, AuditLog, Category, Store, RateLimitCounter]) {
     await model.syncIndexes();
   }
 });
@@ -26,6 +27,7 @@ beforeEach(async () => {
   await User.deleteMany({});
   await Session.deleteMany({});
   await Application.deleteMany({});
+  await Store.deleteMany({});
   await VendorDocument.deleteMany({});
   await RateLimitCounter.deleteMany({});
   await Category.deleteMany({});

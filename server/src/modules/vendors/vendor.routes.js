@@ -11,6 +11,7 @@ import {
   requireKnownKind,
   upload,
 } from './document.controller.js';
+import { showStore } from '../stores/store.controller.js';
 import { SECTIONS } from './application.constants.js';
 import { requirePortal } from '../../middleware/portal.js';
 import { requireAuth } from '../../middleware/require-auth.js';
@@ -67,6 +68,9 @@ export function createVendorRouter(rateLimits) {
     loadEditableApplication,
     remove
   );
+
+  // The vendor's own store, found from the session and never from an id (decision 154).
+  router.get('/store', ...guards, showStore);
 
   return router;
 }

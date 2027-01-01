@@ -10,6 +10,7 @@
     "test": "vitest run",
     "admin:create": "node --env-file=../.env src/commands/create-first-admin.js",
     "mfa:reset": "node --env-file=../.env src/commands/reset-mfa.js",
+    "vendor:approve-test": "node --env-file=../.env src/commands/approve-test-vendor.js",
     "categories:seed": "node --env-file=../.env src/commands/seed-categories.js"
   },
   "dependencies": {

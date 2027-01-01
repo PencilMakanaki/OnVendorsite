@@ -13,6 +13,7 @@ export const AUDIT_ACTIONS = Object.freeze([
   'document.viewed',
   'document.deleted',
   'sensitive.revealed',
+  'store.created',
 ]);
 
-export const AUDIT_TARGET_TYPES = Object.freeze(['application', 'document', 'user', 'system']);
+export const AUDIT_TARGET_TYPES = Object.freeze(['application', 'document', 'store', 'user', 'system']);

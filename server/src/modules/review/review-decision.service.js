@@ -3,6 +3,7 @@ import { Application } from '../vendors/application.model.js';
 import { isLiveStatus } from '../vendors/application.constants.js';
 import { User } from '../users/user.model.js';
 import { recordAudit } from '../audit/audit.service.js';
+import { createStoreForApplication } from '../stores/store.service.js';
 import { sendApplicationDecisionEmail } from './decision-notifications.js';
 
 const OUTCOMES = Object.freeze({
@@ -42,7 +43,7 @@ export async function decideApplication({ reviewer, applicationId, data, ip }) {
         _id: applicationId,
         submittedAt: { $ne: null },
       })
-        .select('status live vendorId')
+        .select('status live vendorId business.businessName business.categorySlug')
         .session(session);
       if (!application) {
         outcome = { status: 'not_found' };
@@ -88,6 +89,11 @@ export async function decideApplication({ reviewer, applicationId, data, ip }) {
         ip,
         session,
       });
+
+      // The store appears together with the approval, or neither happens (decision 154).
+      if (target.to === 'approved') {
+        await createStoreForApplication({ application, actor: reviewer, ip, session });
+      }
 
       vendorId = application.vendorId;
       outcome = { status: 'ok', application: { id: String(application._id), status: target.to } };

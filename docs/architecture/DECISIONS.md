@@ -996,3 +996,17 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     portal's screen reader pass (6.6) is postponed, not dropped, and must be done before launch. The
     checklist is docs/development/NVDA-CHECKLIST-6.6.md. Until then no vendor screen may be described as
     tested with a screen reader. New screens keep their automated accessibility and focus tests.
+
+## Approved 1 January 2027 (7.1: the store behind an approved vendor)
+
+154. **Stores:** approving an application creates the vendor's store in the same database transaction, so
+    both happen or neither does. Only the business name and the category are copied. ID, bank and guarantor
+    details are never copied. A vendor has one store, enforced by a unique index. The store's web address
+    name is made from the business name, with a number added if it is taken. The store name stays the
+    approved business name, and a reviewed way to change it can come with the Admin phase. Store features
+    need an active store, which is checked separately from logging in. A suspended vendor can still log in
+    and see the store's status. There is no screen for suspending yet. The command vendor:approve-test
+    approves a test application through the real assign, report and approve code. It runs only when NODE_ENV
+    is set to development, on a database on the same computer, for emails starting "vendor-test", and after
+    the person types yes. Its agent and reviewer accounts are deactivated and their report says that no real
+    checks were done.
