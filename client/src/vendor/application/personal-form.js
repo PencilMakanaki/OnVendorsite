@@ -16,6 +16,10 @@ export const ID_TYPE_OPTIONS = [
   { value: 'international_passport', label: 'International passport' },
 ];
 
+// The same rule as the server's checks (decision 152).
+export const needsExpiry = (idType) =>
+  ['drivers_licence', 'international_passport'].includes(idType);
+
 const ID_NUMBER = /^[A-Za-z0-9][A-Za-z0-9 /-]{2,38}[A-Za-z0-9]$/;
 
 // The keys are the names the server uses in its error messages, and the ids on the page.

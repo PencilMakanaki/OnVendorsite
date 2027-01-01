@@ -19,6 +19,9 @@ export const ID_TYPES = Object.freeze([
   'international_passport',
 ]);
 
+// Only these must come with an expiry date. The others may have none (decision 152).
+export const ID_TYPES_WITH_EXPIRY = Object.freeze(['drivers_licence', 'international_passport']);
+
 export const REGISTRATION_TYPES = Object.freeze([
   'business_name',
   'limited_company',

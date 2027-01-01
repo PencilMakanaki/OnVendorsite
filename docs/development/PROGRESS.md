@@ -917,3 +917,17 @@ Product gaps:
 - Checked by hand by the owner in a browser: all nine steps worked (uploading, refusals, replacing, the limit
   of two ID files, keeping, removing, refreshing and the progress count).
 - Not verified yet: a slow or lost connection in a real browser, and NVDA (6.6).
+
+### 6.5e: check, send, withdraw and follow (1 January 2027)
+- Built (decision 152): the check-and-send page, the withdraw page, and the status page with its history. On
+  the server, the ID expiry date is now required only for a driver's licence and an international passport.
+  This settles the open item from 6.5c-1.
+- Server tests: 532 in 48 files pass (run in two halves, with separate databases and folders).
+- Client tests: 393 in 45 files. In the full run 392 passed, and one in VendorHomePage.test.jsx did not find the
+  error message in time. That file passed when run again alone. The build works.
+- Also checked once with a temporary test: the real client code sent and withdrew an application through the
+  real server code, with a voter's card that has no expiry date.
+- Note: an earlier server run stopped because the computer's disk was full (MongoDB needs 500 MB free).
+- Checked by hand by the owner in a browser: checking, fixing, sending, withdrawing and starting a new
+  application worked.
+- Not verified yet: a lost connection while sending in a real browser, and NVDA (6.6).

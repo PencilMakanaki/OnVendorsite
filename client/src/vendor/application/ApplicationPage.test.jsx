@@ -5,12 +5,13 @@ import { applicationData, documentListing, savedPersonal, storedFile } from '../
 import { errorReply, okReply } from '../../test/fake-api.js';
 import { renderVendor, vendorSession } from '../../test/render-vendor.jsx';
 
-function setup({ application, load, documents, post, entry = '/application' } = {}) {
+function setup({ application, load, documents, history, post, entry = '/application' } = {}) {
   return renderVendor({
     entry,
     session: vendorSession(),
     application: load ?? (async () => okReply({ application })),
     documents,
+    history,
     post,
   });
 }
@@ -31,7 +32,9 @@ describe('ApplicationPage', () => {
       'Guarantors: Not started',
       'Documents: 1 of 5 required documents uploaded',
     ]);
-    expect(screen.getByText(/You cannot send your application yet/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Check and send' })).toHaveAttribute('href', '/application/send');
+    expect(screen.getByRole('link', { name: 'Withdraw this application' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'History' })).not.toBeInTheDocument();
     expect(await checkAccessibility(container)).toEqual([]);
   });
 
@@ -40,6 +43,34 @@ describe('ApplicationPage', () => {
     setup({ application: applicationData({ status: 'changes_requested', decision }) });
     expect(await screen.findByText('Please check your address.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Personal details' })).toBeInTheDocument();
+  });
+
+  it('shows the dated history after sending, and no sections', async () => {
+    const changes = [
+      { from: 'draft', to: 'awaiting_assignment', at: '2027-01-01T12:00:00.000Z' },
+      { from: 'assigned', to: 'changes_requested', at: '2027-01-02T12:00:00.000Z' },
+      { from: 'changes_requested', to: 'awaiting_assignment', at: '2027-01-03T12:00:00.000Z' },
+    ];
+    const { container } = setup({
+      application: applicationData({ status: 'awaiting_assignment', canEdit: false }),
+      history: async () => okReply({ history: changes }),
+    });
+    await screen.findByRole('heading', { level: 2, name: 'History' });
+    const items = within(screen.getByRole('main')).getAllByRole('listitem').map((item) => item.textContent);
+    expect(items).toEqual([
+      expect.stringMatching(/^Sent: 1 January 2027/),
+      expect.stringMatching(/^Changes requested: 2 January 2027/),
+      expect.stringMatching(/^Sent again: 3 January 2027/),
+    ]);
+    expect(screen.getByRole('link', { name: 'Withdraw this application' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Check and send' })).not.toBeInTheDocument();
+    expect(await checkAccessibility(container)).toEqual([]);
+  });
+
+  it('does not offer to withdraw once an agent is assigned', async () => {
+    setup({ application: applicationData({ status: 'assigned', canEdit: false }) });
+    expect(await screen.findByText('An agent is checking your details.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Withdraw this application' })).not.toBeInTheDocument();
   });
 
   it('shows no sections when there is nothing to edit', async () => {
@@ -96,9 +127,9 @@ describe('the next step on the vendor home page', () => {
     expect(await screen.findByRole('link', { name })).toHaveAttribute('href', '/application');
   });
 
-  it.each(['assigned', 'approved'])('offers nothing to do when the status is %s', async (status) => {
+  it.each(['assigned', 'approved'])('only offers to see the application when the status is %s', async (status) => {
     setup({ entry: '/', application: applicationData({ status, canEdit: false }) });
-    await screen.findByText(/An agent is checking|is approved/);
+    expect(await screen.findByRole('link', { name: 'See your application' })).toHaveAttribute('href', '/application');
     expect(screen.queryByRole('button', { name: /Start/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Continue|Make the changes/ })).not.toBeInTheDocument();
   });

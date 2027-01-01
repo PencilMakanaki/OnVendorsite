@@ -51,6 +51,16 @@ describe('PersonalPage', () => {
     });
   });
 
+  it('needs the expiry date only for the kinds of ID that have one', async () => {
+    const { user } = setup();
+    await street();
+    const day = screen.getByLabelText('Day');
+    for (const [type, needed] of [['voters_card', false], ['drivers_licence', true], ['national_id', false], ['international_passport', true]]) {
+      await user.selectOptions(screen.getByLabelText('Type of ID'), type);
+      expect(day.getAttribute('aria-required'), type).toBe(needed ? 'true' : null);
+    }
+  });
+
   it('goes back to the list with "Save and come back later"', async () => {
     const { user, api } = setup();
     await street();

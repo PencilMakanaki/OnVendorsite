@@ -28,6 +28,26 @@ export function messageFor(application) {
     : null;
 }
 
+// Until an agent is assigned (decision 120). The server checks again.
+export function canWithdraw(application) {
+  return ['draft', 'changes_requested', 'awaiting_assignment'].includes(application?.status);
+}
+
+const HISTORY_TEXT = new Map([
+  ['awaiting_assignment', 'Sent'],
+  ['assigned', 'Given to an agent'],
+  ['report_received', 'Report received from the agent'],
+  ['changes_requested', 'Changes requested'],
+  ['approved', 'Approved'],
+  ['rejected', 'Not approved'],
+  ['withdrawn', 'Withdrawn'],
+]);
+
+export function describeChange({ from, to }) {
+  if (from === 'changes_requested' && to === 'awaiting_assignment') return 'Sent again';
+  return HISTORY_TEXT.get(to) ?? 'Status changed';
+}
+
 // A new application can start when there is none, or the last one is over (decision 103).
 export function canStart(application) {
   return !application || ['rejected', 'withdrawn'].includes(application.status);

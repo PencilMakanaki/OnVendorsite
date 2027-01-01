@@ -11,12 +11,12 @@ import { useApplication } from './application/useApplication.js';
 
 function NextStep({ api, application }) {
   if (canStart(application)) return <StartApplication api={api} again={Boolean(application)} />;
-  if (!application.canEdit) return null;
+  let text = 'See your application';
+  if (application.status === 'changes_requested') text = 'Make the changes';
+  else if (application.canEdit) text = 'Continue your application';
   return (
     <p>
-      <Link to={LIST_PATH}>
-        {application.status === 'changes_requested' ? 'Make the changes' : 'Continue your application'}
-      </Link>
+      <Link to={LIST_PATH}>{text}</Link>
     </p>
   );
 }

@@ -981,3 +981,13 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     tries again, because the file may have been stored. The browser warns before closing during an upload.
     The kinds and formats come from the API. The 8 MB limit is not in its answer, so the client has its own
     copy of that number, and both must change together.
+
+## Approved 1 January 2027 (6.5e: check, send, withdraw and follow)
+
+152. **Sending and withdrawing (amends decisions 116 and 118):** the ID expiry date is required only for a
+    driver's licence and an international passport. A voter's card and a National ID may have none (the
+    owner's decision), but any date that is given must not have passed. /application/send shows the
+    server's checks grouped by section, each linking to its own field, and the Send button only when
+    nothing is missing. /application/withdraw explains that it cannot be undone and that a new application
+    starts empty. After a lost connection the page reads the real status before offering another try. The
+    status page shows a dated history that never says who made a change.

@@ -7,6 +7,7 @@ import { STATE_OPTIONS } from './nigerian-states.js';
 import {
   ID_TYPE_OPTIONS,
   PERSONAL_FIELDS,
+  needsExpiry,
   personalBody,
   personalProblems,
   personalValues,
@@ -58,7 +59,8 @@ export default function PersonalPage({ api }) {
             <DateField
               id="idExpiry"
               label="Expiry date of your ID"
-              hint="For example 31 12 2030."
+              hint="For example 31 12 2030. Leave this empty if your voter's card or National ID has no expiry date."
+              required={needsExpiry(field('idType').value)}
               value={expiry}
               error={expiryError}
               onChange={(value) => setValue('idExpiry', value)}

@@ -1,7 +1,7 @@
 import { decryptField, fieldContext } from '../../utils/field-crypto.js';
 import { Category } from '../catalog/category.model.js';
 import { DOCUMENT_KINDS, KIND_NAMES } from './document.constants.js';
-import { FIELD } from './application.constants.js';
+import { FIELD, ID_TYPES_WITH_EXPIRY } from './application.constants.js';
 
 const SLOTS = {
   first: {
@@ -65,7 +65,9 @@ export async function runChecks({ application, vendor, documents, now = new Date
     'Enter your ID number.'
   );
   if (!personal?.idExpiry) {
-    add('MISSING', 'personal', 'idExpiry', 'Enter the expiry date of your ID.');
+    if (ID_TYPES_WITH_EXPIRY.includes(personal?.idType)) {
+      add('MISSING', 'personal', 'idExpiry', 'Enter the expiry date of your ID.');
+    }
   } else if (personal.idExpiry < startOfTodayUtc(now)) {
     add('ID_EXPIRED', 'personal', 'idExpiry', 'Your ID has expired. Use a valid one and update the date.');
   }

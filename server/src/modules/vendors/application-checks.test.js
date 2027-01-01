@@ -54,7 +54,7 @@ describe('the automated checks', () => {
     const res = await checks();
     expect(res.status).toBe(200);
     expect(res.body.data.ready).toBe(false);
-    expect(problemsOf(res)).toHaveLength(28);
+    expect(problemsOf(res)).toHaveLength(27);
 
     const sections = [...new Set(problemsOf(res).map((problem) => problem.section))];
     expect(sections).toEqual(['personal', 'business', 'bank', 'guarantors', 'documents']);
@@ -72,6 +72,20 @@ describe('the automated checks', () => {
   it('ask for a document that is missing', async () => {
     await fillApplication(tokens, { skip: ['cv'] });
     expect(codes(await checks())).toEqual(['MISSING_DOCUMENT:cv']);
+  });
+
+  it.each([
+    ['drivers_licence', ['MISSING:idExpiry']],
+    ['international_passport', ['MISSING:idExpiry']],
+    ['voters_card', []],
+    ['national_id', []],
+  ])('handle a %s without an expiry date', async (idType, expected) => {
+    await fillApplication(tokens);
+    await Application.updateOne(
+      { vendorId: vendor._id },
+      { $set: { 'personal.idType': idType }, $unset: { 'personal.idExpiry': '' } }
+    );
+    expect(codes(await checks())).toEqual(expected);
   });
 
   it('refuse an expired ID, but accept one that expires today', async () => {
@@ -169,7 +183,7 @@ describe('the automated checks', () => {
     expect((await checks()).body.data.ready).toBe(true);
     const theirs = await checks(other);
     expect(theirs.body.data.ready).toBe(false);
-    expect(problemsOf(theirs)).toHaveLength(28);
+    expect(problemsOf(theirs)).toHaveLength(27);
   });
 
   it('change nothing when they run', async () => {

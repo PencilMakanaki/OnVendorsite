@@ -8,6 +8,8 @@ export const SECTIONS = [
 ];
 
 export const LIST_PATH = '/application';
+export const SEND_PATH = `${LIST_PATH}/send`;
+export const WITHDRAW_PATH = `${LIST_PATH}/withdraw`;
 export const sectionPath = (key) => `${LIST_PATH}/${key}`;
 export const sectionTitle = (key) => SECTIONS.find((section) => section.key === key)?.title;
 
