@@ -6,7 +6,7 @@ const MEGABYTE = 1024 * 1024;
 export const MAX_FILE_BYTES = 8 * MEGABYTE;
 const MIN_FILE_BYTES = 64;
 
-const MIME = { jpeg: 'image/jpeg', png: 'image/png', pdf: 'application/pdf' };
+const MIME = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf' };
 const PNG_START = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const HEIC_BRANDS = ['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'mif1', 'msf1'];
 
@@ -40,6 +40,7 @@ function detectFormat(bytes) {
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpeg';
   if (PNG_START.every((byte, index) => bytes[index] === byte)) return 'png';
   if (text.startsWith('%PDF-')) return 'pdf';
+  if (text.startsWith('RIFF') && text.slice(8, 12) === 'WEBP') return 'webp';
   if (text.slice(4, 8) === 'ftyp' && HEIC_BRANDS.includes(text.slice(8, 12))) return 'heic';
   return null;
 }

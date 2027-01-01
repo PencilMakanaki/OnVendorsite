@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useLoad } from '../../hooks/useLoad.js';
 import LoadProblem from '../application/LoadProblem.jsx';
 import { BRANCHES_PATH, loadBranches } from '../branches/branch-form.js';
+import { MEDIA_PATH } from '../media/media.js';
 import { STORE_PATH, SUSPENDED_TEXT, loadStore, storeStatus } from './store-form.js';
 
 // The branches are asked for only when there is a store. Both must load, or neither counts.
@@ -21,7 +22,7 @@ function branchCount(branches) {
   return `${open} open${closed > 0 ? `, ${closed} closed` : ''}`;
 }
 
-const added = (text) => (text ? 'Added' : 'Not added yet');
+const added = (detail) => (detail ? 'Added' : 'Not added yet');
 
 function statusLine(store) {
   if (!store) return 'We cannot find your store right now.';
@@ -66,6 +67,10 @@ export default function StoreSummary({ api }) {
             <dd>{added(store.shortDescription)}</dd>
             <dt>About your store</dt>
             <dd>{added(store.about)}</dd>
+            <dt>Logo</dt>
+            <dd>{added(store.logo)}</dd>
+            <dt>Banner</dt>
+            <dd>{added(store.banner)}</dd>
             <dt>Branches</dt>
             <dd>{branchCount(data.branches)}</dd>
           </dl>
@@ -78,6 +83,9 @@ export default function StoreSummary({ api }) {
             <Link to={BRANCHES_PATH}>
               {store.status === 'active' ? 'Manage your branches' : 'See your branches'}
             </Link>
+          </p>
+          <p>
+            <Link to={MEDIA_PATH}>Open your picture library</Link>
           </p>
         </>
       )}

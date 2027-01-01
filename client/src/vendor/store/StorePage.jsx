@@ -9,6 +9,8 @@ import { splitServerError, toSummary } from '../../features/account/form-helpers
 import { useLoad } from '../../hooks/useLoad.js';
 import { useUnsavedWarning } from '../../hooks/useUnsavedWarning.js';
 import LoadProblem from '../application/LoadProblem.jsx';
+import { MEDIA_PATH } from '../media/media.js';
+import PictureChoice from './PictureChoice.jsx';
 import {
   LIMITS,
   STORE_FIELDS,
@@ -163,7 +165,28 @@ export default function StorePage({ api }) {
       </LoadProblem>
       {loaded && store && <LockedDetails store={store} />}
       {loaded && store?.status === 'active' && (
-        <ProfileForm api={api} store={store} onClosed={reload} />
+        <>
+          <PictureChoice
+            api={api}
+            kind="logo"
+            title="Your logo"
+            note="The whole picture is shown inside a square."
+            initial={store.logo}
+            onClosed={reload}
+          />
+          <PictureChoice
+            api={api}
+            kind="banner"
+            title="Your banner"
+            note="A wide picture for the top of your store page."
+            initial={store.banner}
+            onClosed={reload}
+          />
+          <p>
+            <Link to={MEDIA_PATH}>Open your picture library</Link>
+          </p>
+          <ProfileForm api={api} store={store} onClosed={reload} />
+        </>
       )}
     </Page>
   );

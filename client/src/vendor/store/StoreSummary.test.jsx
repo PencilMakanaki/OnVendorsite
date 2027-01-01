@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { checkAccessibility } from '../../test/axe.js';
-import { applicationData, branchData, branchListing, storeData } from '../../test/application-data.js';
+import { applicationData, branchData, branchListing, pictureData, storeData } from '../../test/application-data.js';
 import { errorReply, okReply } from '../../test/fake-api.js';
 import { renderVendor, vendorSession } from '../../test/render-vendor.jsx';
 
@@ -16,7 +16,7 @@ const valueOf = (term) => screen.getByText(term, { selector: 'dt' }).nextElement
 
 describe('the store on the home page', () => {
   it('comes before the application, with the real details and a link to edit them', async () => {
-    home({ store: storeData({ about: 'Since 2010.' }) });
+    home({ store: storeData({ about: 'Since 2010.', logo: pictureData('p1') }) });
     const link = await screen.findByRole('link', { name: 'Edit your store profile' });
     expect(link).toHaveAttribute('href', '/store');
     expect(valueOf('Store name')).toHaveTextContent('Test Shop');
@@ -24,6 +24,9 @@ describe('the store on the home page', () => {
     expect(valueOf('Status')).toHaveTextContent('Active');
     expect(valueOf('Short description')).toHaveTextContent('Not added yet');
     expect(valueOf('About your store')).toHaveTextContent('Added');
+    expect(valueOf('Logo')).toHaveTextContent('Added');
+    expect(valueOf('Banner')).toHaveTextContent('Not added yet');
+    expect(screen.getByRole('link', { name: 'Open your picture library' })).toHaveAttribute('href', '/store/media');
     expect(screen.getByText(/Customers cannot see your store yet/)).toBeInTheDocument();
     expect(screen.getByText('Your application is approved.')).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 2 }).map((item) => item.textContent)).toEqual([

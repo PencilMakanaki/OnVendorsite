@@ -986,3 +986,12 @@ server, 7.6 product pages, 7.7 stock photo search, 7.8 public store and product 
   spoiled because the computer went to sleep, and was started again from the beginning.
 - Open: npm audit reports a moderate problem in the MongoDB driver, which was there before. It is about OIDC
   login, which we do not use. Updating it is a separate step.
+
+### 7.4b: the picture pages (1 January 2027)
+- Built (decision 157): the picture library at /store/media (upload, search, filter, describe, delete), the choice
+  of logo and banner on the store profile page, and both on the home page.
+- Client tests: 477 in 53 files pass (run in two halves). The build works.
+- Checked by hand by the owner, who reported the nine steps as working. The database shows four uploads, two
+  deletions, and a logo and a banner chosen.
+- Not verified yet: the database shows no saved change of a description and no change of the banner from middle
+  to top or bottom, so those two are covered only by the automated tests. NVDA is postponed (decision 153).

@@ -97,6 +97,8 @@ export const storeData = (overrides = {}) => ({
   categoryName: 'Fashion',
   shortDescription: '',
   about: '',
+  logo: null,
+  banner: null,
   status: 'active',
   createdAt: '2027-01-01T12:00:00.000Z',
   ...overrides,
@@ -131,6 +133,30 @@ export const branchData = (overrides = {}) => ({
 export const branchListing = (branches = [], overrides = {}) => ({
   branches,
   limit: 20,
+  canEdit: true,
+  ...overrides,
+});
+
+// A picture as the API sends it (toVendorMedia on the server).
+export const pictureData = (id, overrides = {}) => ({
+  id,
+  description: 'Red shoe',
+  width: 800,
+  height: 1200,
+  bytes: 123000,
+  urls: Object.fromEntries(
+    ['small', 'medium', 'large'].map((size) => [size, `/api/v1/public/images/${id}/${size}`])
+  ),
+  source: 'upload',
+  uploadedAt: '2027-01-01T12:00:00.000Z',
+  usedAs: [],
+  ...overrides,
+});
+
+// What GET /vendor/store/media answers.
+export const mediaListing = (media = [], overrides = {}) => ({
+  media,
+  limit: 200,
   canEdit: true,
   ...overrides,
 });

@@ -1,6 +1,7 @@
 // A native list, with the same label, hint and error pattern as TextField.
 // "options" is a list of { value, label }. A saved value that is not in the list is still
 // offered, so opening and saving a form can never change it silently. "unknownLabel" is how that value reads.
+// "emptyLabel" is how the empty choice reads, or null for a list that always has an answer.
 export default function SelectField({
   id,
   label,
@@ -9,6 +10,7 @@ export default function SelectField({
   options,
   value,
   unknownLabel = value,
+  emptyLabel = 'Choose from the list',
   onChange,
   ...rest
 }) {
@@ -43,7 +45,7 @@ export default function SelectField({
         aria-describedby={describedBy}
         {...rest}
       >
-        <option value="">Choose from the list</option>
+        {emptyLabel !== null && <option value="">{emptyLabel}</option>}
         {!known && <option value={value}>{unknownLabel}</option>}
         {options.map((option) => (
           <option key={option.value} value={option.value}>

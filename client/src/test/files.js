@@ -4,6 +4,7 @@ const START = {
   png: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
   pdf: [...'%PDF-1.7'].map((letter) => letter.charCodeAt(0)),
   heic: [0, 0, 0, 24, ...[...'ftypheic'].map((letter) => letter.charCodeAt(0))],
+  webp: [...'RIFF0000WEBP'].map((letter) => letter.charCodeAt(0)),
   text: [...'just some words'].map((letter) => letter.charCodeAt(0)),
 };
 
