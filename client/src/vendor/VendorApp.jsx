@@ -15,6 +15,9 @@ import PrivacyPage from '../features/legal/PrivacyPage.jsx';
 import NotFoundPage from '../pages/storefront/NotFoundPage.jsx';
 import VendorLayout from './VendorLayout.jsx';
 import VendorHomePage from './VendorHomePage.jsx';
+import ApplicationPage from './application/ApplicationPage.jsx';
+import BankPage from './application/BankPage.jsx';
+import PersonalPage from './application/PersonalPage.jsx';
 
 // Vendors land on the page with their application status (decision 146).
 const HOME = '/';
@@ -50,6 +53,9 @@ export default function VendorApp({ api = vendorApi }) {
           <Route path="reset-password" element={signedOutOnly(<ResetPasswordPage api={api} />)} />
           <Route path="account" element={signedInOnly(<AccountPage />)} />
           <Route path="account/security" element={signedInOnly(<SecurityPage api={api} />)} />
+          <Route path="application" element={signedInOnly(<ApplicationPage api={api} />)} />
+          <Route path="application/personal" element={signedInOnly(<PersonalPage api={api} />)} />
+          <Route path="application/bank" element={signedInOnly(<BankPage api={api} />)} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="*" element={<NotFoundPage />} />

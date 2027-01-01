@@ -1,77 +1,35 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import Page from '../components/Page.jsx';
-import Alert from '../components/Alert.jsx';
-import Button from '../components/Button.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import LoadProblem from './application/LoadProblem.jsx';
+import StartApplication from './application/StartApplication.jsx';
+import TeamMessage from './application/TeamMessage.jsx';
+import { canStart, describeStatus } from './application/application-status.js';
+import { LIST_PATH } from './application/sections.js';
+import { useApplication } from './application/useApplication.js';
 
-const NO_APPLICATION =
-  'You have not started an application. The application form is not available yet.';
-const UNKNOWN_STATUS = 'We cannot show your status right now.';
-
-// Approval is described honestly: stores come in Phase 7 (decision 146).
-const STATUS_TEXT = new Map([
-  ['draft', 'Your application is started but not sent.'],
-  [
-    'awaiting_assignment',
-    'We have received your application. It is waiting to be given to an agent.',
-  ],
-  ['assigned', 'An agent is checking your details.'],
-  ['report_received', 'The agent has sent a report. We are reviewing it.'],
-  ['changes_requested', 'We need some changes before we can decide.'],
-  ['approved', 'Your application is approved. Setting up a store is not available yet.'],
-  ['rejected', 'Your application was not approved.'],
-  ['withdrawn', 'You withdrew this application.'],
-]);
-const STATUSES_WITH_MESSAGE = ['changes_requested', 'rejected'];
-
-function describe(application) {
-  if (!application) return NO_APPLICATION;
-  return STATUS_TEXT.get(application.status) ?? UNKNOWN_STATUS;
+function NextStep({ api, application }) {
+  if (canStart(application)) return <StartApplication api={api} again={Boolean(application)} />;
+  if (!application.canEdit) return null;
+  return (
+    <p>
+      <Link to={LIST_PATH}>
+        {application.status === 'changes_requested' ? 'Make the changes' : 'Continue your application'}
+      </Link>
+    </p>
+  );
 }
 
 function ApplicationStatus({ api }) {
-  const [attempt, setAttempt] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [failedAttempt, setFailedAttempt] = useState(null);
-  const [application, setApplication] = useState(null);
+  const { loading, failure, recovered, application, reload } = useApplication(api);
   const headingRef = useRef(null);
+  const loaded = !loading && failure === null;
 
+  // The "Try again" button has just gone away, so focus must not be lost with it.
   useEffect(() => {
-    let cancelled = false;
-
-    api.get('/vendor/application').then((result) => {
-      if (cancelled) return;
-      setLoading(false);
-      if (!result.ok) {
-        setFailedAttempt(attempt);
-        return;
-      }
-      // The "Try again" button is about to go away, so focus must not be lost with it.
-      if (attempt > 0) headingRef.current?.focus();
-      setFailedAttempt(null);
-      setApplication(result.data.application);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [api, attempt]);
-
-  function tryAgain() {
-    setLoading(true);
-    setAttempt((n) => n + 1);
-  }
-
-  const failed = failedAttempt !== null;
-  let statusText = '';
-  if (loading) statusText = 'Loading your application status…';
-  else if (!failed) statusText = describe(application);
-
-  const message =
-    !loading && !failed && STATUSES_WITH_MESSAGE.includes(application?.status)
-      ? application.decision?.message
-      : null;
+    if (recovered > 0) headingRef.current?.focus();
+  }, [recovered]);
 
   return (
     <section aria-labelledby="application-heading">
@@ -79,22 +37,17 @@ function ApplicationStatus({ api }) {
         Your application
       </h2>
       {/* Always present, so screen readers announce the change from loading to the status. */}
-      <div role="status">{statusText && <p>{statusText}</p>}</div>
-      {message && (
+      <div role="status">
+        {loading && <p>Loading your application status…</p>}
+        {loaded && <p>{describeStatus(application)}</p>}
+      </div>
+      <LoadProblem failure={failure} loading={loading} onRetry={reload}>
+        We could not load your application status. Please try again.
+      </LoadProblem>
+      {loaded && (
         <>
-          <h3>Message from our team</h3>
-          <p className="long-message">{message}</p>
-        </>
-      )}
-      {failed && (
-        <>
-          {/* A new key makes a repeated failure be announced again. */}
-          <Alert key={failedAttempt} variant="error">
-            We could not load your application status. Please try again.
-          </Alert>
-          <Button busy={loading} onClick={tryAgain}>
-            Try again
-          </Button>
+          <TeamMessage application={application} />
+          <NextStep api={api} application={application} />
         </>
       )}
     </section>

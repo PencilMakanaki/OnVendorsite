@@ -249,3 +249,27 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/* Three boxes for a date. */
+.date-field {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.date-field__parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.date-field__input--day,
+.date-field__input--month {
+  width: 4.5rem;
+}
+.date-field__input--year {
+  width: 6.5rem;
+}
+
+/* The application sections: one easy target per line. */
+.section-list li {
+  padding: var(--space-2) 0;
+}

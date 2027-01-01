@@ -26,3 +26,6 @@ Thumbs.db
 desktop.ini
 # Encrypted document vault, never committed
 server/storage/
+
+# Claude Code notes, kept on this computer only (the repository is public)
+CLAUDE.md

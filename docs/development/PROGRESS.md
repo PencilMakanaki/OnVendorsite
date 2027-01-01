@@ -884,3 +884,15 @@ Product gaps:
 - Changed: the client tests may take 15 seconds each instead of 5, because typing tests failed falsely when
   the computer was busy. No check was weakened.
 - Test result: 294 client tests in 34 files pass (run in two halves).
+
+### 6.5c-1: start, section list, personal and bank details (31 December 2026)
+- Built (decision 148): a start, continue or make-the-changes step on the vendor home page, the list of
+  sections at /application, and the personal and bank pages. Business and guarantors say "Not available yet".
+- Test result: 328 client tests in 38 files pass (run in two halves). The build works. What the two forms
+  send was also checked against the server's own validation rules. No server file changed, so the server
+  tests were not run again.
+- Open, to settle before 6.5e: the server needs an expiry date for every type of ID, but some IDs (believed
+  to include the voter's card) may have none. Those vendors could not send an application.
+- Checked by hand by the owner in a browser: starting, saving, the account number rule, keeping a saved
+  number, the date rule, the unsaved warning and continuing all worked.
+- Not verified yet: NVDA on these pages (6.6).

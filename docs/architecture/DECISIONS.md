@@ -954,3 +954,13 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     person back to the guarded page they came from, using the same safe-path rule as decision 77. This fixes
     a storefront bug found while building 6.5b: after logging in from /account/security, the person landed
     on /account, because the guard redirected before the login page did.
+
+148. **6.5c, the application form (adds to and amends decision 142):** the ID expiry is three boxes (day,
+    month, year) instead of one date field, because a browser reports a half-typed date as empty and saving
+    would then clear the stored one. The state is a list of the 36 states and the FCT. The browser warns
+    before a page with unsaved changes is closed or refreshed, but not when a link inside the portal is
+    used. The form appears only after the saved details have loaded, because the server clears an ordinary
+    field that is not sent. Built in two parts: 6.5c-1 (start, section list, personal, bank) and 6.5c-2
+    (business, guarantors).
+149. **CLAUDE.md is not in the repository:** the repository is public, so the handoff notes stay on the
+    owner's computer (.gitignore).
