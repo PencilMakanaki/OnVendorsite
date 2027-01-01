@@ -84,6 +84,9 @@ describe('creating the store on approval', () => {
       name: 'Vee Stores',
       slug: 'vee-stores',
       categorySlug: 'electronics',
+      categoryName: 'Electronics',
+      shortDescription: '',
+      about: '',
       status: 'active',
       createdAt: stores[0].createdAt.toISOString(),
     });

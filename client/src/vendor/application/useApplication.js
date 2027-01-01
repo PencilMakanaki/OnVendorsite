@@ -1,49 +1,23 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useLoad } from '../../hooks/useLoad.js';
 
 const nothingMore = async () => ({ ok: true, data: null });
 
-// Loads the vendor's own application. "failure" is null, or a number that changes with each
-// failure so a repeated one can be announced again. "recovered" goes up when a retry works,
-// so a screen can move focus away from the "Try again" button that has just gone.
-// "loadExtra" gets anything else the page cannot work without. Both must load, or neither
-// counts. It must be the same function on every render.
+// Loads the vendor's own application (see useLoad). "loadExtra" gets anything else the page
+// cannot work without. Both must load, or neither counts. It must be the same function on
+// every render.
 export function useApplication(api, loadExtra = nothingMore) {
-  const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState({
-    loading: true,
-    failure: null,
-    recovered: 0,
-    application: null,
-    extra: null,
-  });
-
-  useEffect(() => {
-    let cancelled = false;
-
-    Promise.all([api.get('/vendor/application'), loadExtra(api)]).then(([result, extra]) => {
-      if (cancelled) return;
-      setState((current) =>
-        result.ok && extra.ok
-          ? {
-              loading: false,
-              failure: null,
-              recovered: current.recovered + (attempt > 0 ? 1 : 0),
-              application: result.data.application,
-              extra: extra.data,
-            }
-          : { ...current, loading: false, failure: attempt }
-      );
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [api, attempt, loadExtra]);
-
-  const reload = useCallback(() => {
-    setState((current) => ({ ...current, loading: true }));
-    setAttempt((n) => n + 1);
-  }, []);
-
-  return { ...state, reload };
+  const load = useCallback(
+    async (client) => {
+      const [result, extra] = await Promise.all([
+        client.get('/vendor/application'),
+        loadExtra(client),
+      ]);
+      if (!result.ok || !extra.ok) return { ok: false };
+      return { ok: true, data: { application: result.data.application, extra: extra.data } };
+    },
+    [loadExtra]
+  );
+  const { data, ...state } = useLoad(api, load);
+  return { ...state, application: data?.application ?? null, extra: data?.extra ?? null };
 }

@@ -21,7 +21,7 @@ const signedOut = errorReply(401, { code: 'UNAUTHENTICATED', message: 'Please lo
 
 // "session" is null for a signed-out visitor. "application" answers GET /vendor/application
 // "categories" answers GET /public/categories, "documents" GET /vendor/application/documents,
-// and "checks" and "history" the addresses with those names.
+// "store" GET /vendor/store, and "checks" and "history" the addresses with those names.
 export function renderVendor({
   entry = '/',
   session = null,
@@ -30,6 +30,7 @@ export function renderVendor({
   checks = async () => okReply({ ready: true, problems: [] }),
   history = async () => okReply({ history: [] }),
   documents = async () => okReply(documentListing()),
+  store = async () => okReply({ store: null }),
   post,
   upload,
 } = {}) {
@@ -43,6 +44,7 @@ export function renderVendor({
     if (path === '/vendor/application/documents') return documents();
     if (path === '/vendor/application/checks') return checks();
     if (path === '/vendor/application/history') return history();
+    if (path === '/vendor/store') return store();
     throw new Error(`Unexpected GET ${path}`);
   });
   const view = render(

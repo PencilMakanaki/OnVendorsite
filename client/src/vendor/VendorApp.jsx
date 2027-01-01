@@ -23,6 +23,7 @@ import GuarantorsPage from './application/GuarantorsPage.jsx';
 import PersonalPage from './application/PersonalPage.jsx';
 import SendPage from './application/SendPage.jsx';
 import WithdrawPage from './application/WithdrawPage.jsx';
+import StorePage from './store/StorePage.jsx';
 
 // Vendors land on the page with their application status (decision 146).
 const HOME = '/';
@@ -69,6 +70,7 @@ export default function VendorApp({ api = vendorApi }) {
           <Route path="application/documents" element={signedInOnly(<DocumentsPage api={api} />)} />
           <Route path="application/send" element={signedInOnly(<SendPage api={api} />)} />
           <Route path="application/withdraw" element={signedInOnly(<WithdrawPage api={api} />)} />
+          <Route path="store" element={signedInOnly(<StorePage api={api} />)} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="*" element={<NotFoundPage />} />

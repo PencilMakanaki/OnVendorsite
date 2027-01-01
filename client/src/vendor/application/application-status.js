@@ -1,7 +1,6 @@
 const NO_APPLICATION = 'You have not started an application.';
 const UNKNOWN_STATUS = 'We cannot show your status right now.';
 
-// Approval is described honestly: stores come in Phase 7 (decision 146).
 const STATUS_TEXT = new Map([
   ['draft', 'Your application is started but not sent.'],
   [
@@ -11,7 +10,7 @@ const STATUS_TEXT = new Map([
   ['assigned', 'An agent is checking your details.'],
   ['report_received', 'The agent has sent a report. We are reviewing it.'],
   ['changes_requested', 'We need some changes before we can decide.'],
-  ['approved', 'Your application is approved. Setting up a store is not available yet.'],
+  ['approved', 'Your application is approved.'],
   ['rejected', 'Your application was not approved.'],
   ['withdrawn', 'You withdrew this application.'],
 ]);

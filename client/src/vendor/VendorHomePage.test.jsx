@@ -31,7 +31,6 @@ describe('VendorHomePage', () => {
     ['assigned', 'An agent is checking your details.'],
     ['report_received', 'The agent has sent a report. We are reviewing it.'],
     ['changes_requested', 'We need some changes before we can decide.'],
-    ['approved', 'Your application is approved. Setting up a store is not available yet.'],
     ['rejected', 'Your application was not approved.'],
     ['withdrawn', 'You withdrew this application.'],
   ])('describes the status %s in plain words', async (status, text) => {

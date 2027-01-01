@@ -87,3 +87,17 @@ export const documentListing = (documents = []) => ({
     uploaded: documents.filter((document) => document.kind === rule.kind).length,
   })),
 });
+
+// A store as the API sends it (toVendorStore on the server).
+export const storeData = (overrides = {}) => ({
+  id: 's1',
+  name: 'Test Shop',
+  slug: 'test-shop',
+  categorySlug: 'fashion',
+  categoryName: 'Fashion',
+  shortDescription: '',
+  about: '',
+  status: 'active',
+  createdAt: '2027-01-01T12:00:00.000Z',
+  ...overrides,
+});

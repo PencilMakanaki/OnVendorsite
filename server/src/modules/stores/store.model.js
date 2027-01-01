@@ -1,5 +1,11 @@
 import mongoose from 'mongoose';
-import { MAX_SLUG_LENGTH, SLUG_PATTERN, STORE_STATUSES } from './store.constants.js';
+import {
+  MAX_ABOUT_LENGTH,
+  MAX_SHORT_DESCRIPTION_LENGTH,
+  MAX_SLUG_LENGTH,
+  SLUG_PATTERN,
+  STORE_STATUSES,
+} from './store.constants.js';
 
 // Only what the public may one day see is copied from the application. The ID, bank and
 // guarantor details stay there (decision 154).
@@ -28,6 +34,9 @@ const storeSchema = new mongoose.Schema(
       match: [SLUG_PATTERN, 'A slug is lowercase words joined by hyphens.'],
     },
     categorySlug: { type: String, required: true, trim: true, maxlength: 80 },
+    // Written by the vendor, as plain text (decision 155).
+    shortDescription: { type: String, maxlength: MAX_SHORT_DESCRIPTION_LENGTH },
+    about: { type: String, maxlength: MAX_ABOUT_LENGTH },
     status: { type: String, required: true, enum: [...STORE_STATUSES], default: 'active' },
   },
   { timestamps: true }

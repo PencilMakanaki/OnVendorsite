@@ -11,11 +11,12 @@ import {
   requireKnownKind,
   upload,
 } from './document.controller.js';
-import { showStore } from '../stores/store.controller.js';
+import { saveProfile, showStore } from '../stores/store.controller.js';
 import { SECTIONS } from './application.constants.js';
 import { requirePortal } from '../../middleware/portal.js';
 import { requireAuth } from '../../middleware/require-auth.js';
 import { requireRole } from '../../middleware/authorize.js';
+import { requireActiveStore } from '../../middleware/require-active-store.js';
 import { rateLimit } from '../../middleware/rate-limit.js';
 
 export function createVendorRouter(rateLimits) {
@@ -70,7 +71,9 @@ export function createVendorRouter(rateLimits) {
   );
 
   // The vendor's own store, found from the session and never from an id (decision 154).
+  const storeLimit = rateLimit({ action: 'store-save', ...rateLimits.applicationSave });
   router.get('/store', ...guards, showStore);
+  router.post('/store/profile', storeLimit, ...guards, requireActiveStore, saveProfile);
 
   return router;
 }

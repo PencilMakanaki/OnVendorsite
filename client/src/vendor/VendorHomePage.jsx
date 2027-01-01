@@ -8,6 +8,7 @@ import TeamMessage from './application/TeamMessage.jsx';
 import { canStart, describeStatus } from './application/application-status.js';
 import { LIST_PATH } from './application/sections.js';
 import { useApplication } from './application/useApplication.js';
+import StoreSummary from './store/StoreSummary.jsx';
 
 function NextStep({ api, application }) {
   if (canStart(application)) return <StartApplication api={api} again={Boolean(application)} />;
@@ -21,8 +22,7 @@ function NextStep({ api, application }) {
   );
 }
 
-function ApplicationStatus({ api }) {
-  const { loading, failure, recovered, application, reload } = useApplication(api);
+function ApplicationStatus({ api, loading, failure, recovered, application, reload }) {
   const headingRef = useRef(null);
   const loaded = !loading && failure === null;
 
@@ -51,6 +51,17 @@ function ApplicationStatus({ api }) {
         </>
       )}
     </section>
+  );
+}
+
+// An approved vendor's store comes first. Everyone else sees only the application (decision 155).
+function Dashboard({ api }) {
+  const state = useApplication(api);
+  return (
+    <>
+      {state.application?.status === 'approved' && <StoreSummary api={api} />}
+      <ApplicationStatus api={api} {...state} />
+    </>
   );
 }
 
@@ -89,7 +100,7 @@ export default function VendorHomePage({ api }) {
       {status === 'signedIn' && (
         <>
           <p>Hello {user.firstName}.</p>
-          <ApplicationStatus api={api} />
+          <Dashboard api={api} />
         </>
       )}
     </Page>

@@ -951,3 +951,14 @@ server, 7.6 product pages, 7.7 stock photo search, 7.8 public store and product 
   database on another computer, changed nothing without a yes, and approved and created the store after a yes.
 - Checked by hand by the owner: all eight steps worked (sending a new application, answering no, approving it
   with the command, the approved message on the home page, and the refusal to approve twice).
+
+### 7.2: vendor dashboard and store profile (1 January 2027)
+- Built (decision 155): the store on an approved vendor's home page, the store profile page at /store,
+  POST /api/v1/vendor/store/profile, a reusable box for longer text, and a shared loading hook that the
+  application pages now use too. The approval email has new wording.
+- Server tests: 562 in 52 files pass (run in two halves, with separate databases and folders).
+- Client tests: 411 in 48 files pass (run in two halves). In the first full run one older test failed because it
+  read the page title before the page had set it. That test now waits for the title. The build works.
+- Checked by hand by the owner: all eight steps worked (the home page, saving, the warning about unsaved changes,
+  a text that is too long, and clearing a description).
+- Not verified yet: NVDA (postponed, decision 153).

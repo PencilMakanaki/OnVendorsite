@@ -298,3 +298,28 @@
 .document-kind {
   margin-bottom: var(--space-8);
 }
+
+/* A box for longer text, and how much of it is used. */
+.field__input--multiline {
+  resize: vertical;
+}
+.field__count {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+.field__count--over {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* Names and values that cannot be changed on the page. */
+.fact-list {
+  margin: 0 0 var(--space-6);
+}
+.fact-list dt {
+  font-weight: 600;
+}
+.fact-list dd {
+  margin: 0 0 var(--space-3);
+  overflow-wrap: anywhere;
+}

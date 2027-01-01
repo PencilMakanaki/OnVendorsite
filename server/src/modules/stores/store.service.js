@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { recordAudit } from '../audit/audit.service.js';
 import { Store } from './store.model.js';
 import { firstFreeSlug, slugFromName } from './slug.js';
@@ -43,4 +44,44 @@ export async function createStoreForApplication({ application, actor, ip, sessio
     session,
   });
   return store;
+}
+
+const PROFILE_FIELDS = ['shortDescription', 'about'];
+
+// Returns { status: 'ok' | 'not_active' }. Saving the same text again changes nothing and
+// leaves no audit record.
+export async function saveStoreProfile({ vendor, data, ip }) {
+  const session = await mongoose.startSession();
+  let outcome;
+  try {
+    await session.withTransaction(async () => {
+      // This function can run again after a conflict, so it starts from a clean slate.
+      outcome = { status: 'ok' };
+
+      const store = await Store.findOne({ vendorId: vendor._id, status: 'active' }).session(session);
+      if (!store) {
+        outcome = { status: 'not_active' };
+        return;
+      }
+      const changed = PROFILE_FIELDS.filter((field) => (store[field] ?? '') !== data[field]);
+      if (changed.length === 0) return;
+
+      for (const field of changed) store[field] = data[field];
+      await store.save({ session });
+
+      // Which texts changed, but never the texts themselves (decision 155).
+      await recordAudit({
+        actor: vendor,
+        action: 'store.profile_updated',
+        targetType: 'store',
+        targetId: store._id,
+        details: { changed: changed.join(', ') },
+        ip,
+        session,
+      });
+    });
+  } finally {
+    await session.endSession();
+  }
+  return outcome;
 }

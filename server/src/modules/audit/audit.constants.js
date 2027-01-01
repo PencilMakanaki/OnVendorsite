@@ -14,6 +14,7 @@ export const AUDIT_ACTIONS = Object.freeze([
   'document.deleted',
   'sensitive.revealed',
   'store.created',
+  'store.profile_updated',
 ]);
 
 export const AUDIT_TARGET_TYPES = Object.freeze(['application', 'document', 'store', 'user', 'system']);

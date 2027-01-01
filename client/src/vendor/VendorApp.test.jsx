@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within, waitFor } from '@testing-library/react';
 import { checkAccessibility } from '../test/axe.js';
 import { okReply } from '../test/fake-api.js';
 import { renderVendor, vendorSession } from '../test/render-vendor.jsx';
@@ -29,7 +29,7 @@ describe('the vendor portal', () => {
     const post = vi.fn(async () => okReply({ message: 'Registration received.' }, 202));
     const { user } = renderVendor({ entry: '/register', post });
     await screen.findByRole('heading', { level: 1, name: 'Create your vendor account' });
-    expect(document.title).toBe('Create vendor account | OnVendorsite');
+    await waitFor(() => expect(document.title).toBe('Create vendor account | OnVendorsite'));
 
     // Typing itself is covered by the RegisterPage tests.
     const values = {

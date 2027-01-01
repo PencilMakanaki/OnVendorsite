@@ -12,8 +12,8 @@ export async function sendApplicationDecisionEmail({ to, firstName, decision, me
       subject: APPLICATION_APPROVED_SUBJECT,
       text:
         `Hello ${firstName},\n\n` +
-        `Your vendor application has been approved. We will email you when you can start ` +
-        `setting up your store.\n\n` +
+        `Your vendor application has been approved. You can now log in to the vendor portal and ` +
+        `set up your store.\n\n` +
         `OnVendorsite`,
     },
     request_changes: {

@@ -99,6 +99,7 @@ describe('approving', () => {
     const mail = emailsTo(vendor.email, APPLICATION_APPROVED_SUBJECT);
     expect(mail).toHaveLength(1);
     expect(mail[0].text).toContain('Hello Vee');
+    expect(mail[0].text).toContain('You can now log in to the vendor portal and set up your store.');
 
     const again = await call(vendorTokens, 'post', '/vendor/application', {});
     expect(again.status).toBe(409);

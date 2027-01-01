@@ -1010,3 +1010,17 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     is set to development, on a database on the same computer, for emails starting "vendor-test", and after
     the person types yes. Its agent and reviewer accounts are deactivated and their report says that no real
     checks were done.
+
+## Approved 1 January 2027 (7.2: vendor dashboard and store profile)
+
+155. **The dashboard and the store profile:** an approved vendor's home page shows their store first, then
+    the application. Nothing is shown for sales, orders or earnings until those features exist, and the page
+    says that customers cannot see the store yet. At /store the vendor can write a short description (up to
+    160 characters) and a text about the store (up to 1,500). Both are optional plain text and never HTML.
+    The name, category and web address name are shown as text and cannot be changed, and the server refuses
+    a request that contains them. Saving needs an active store. Both texts must be sent, so a half-sent form
+    cannot clear one. The audit log records which text changed, never the text. The limits are in both the
+    client and the server and must change together. Long-text boxes let people type past the limit and then
+    explain it, because cutting pasted text silently would lose it. The character count is announced only
+    near the limit, after a pause. The approval email now invites the vendor to log in and set up the store.
+    Contact details wait for branches (7.3) and the logo and banner for 7.4.
