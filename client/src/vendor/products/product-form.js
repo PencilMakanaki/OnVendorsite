@@ -1,4 +1,12 @@
-import { priceText, readPrice } from './money.js';
+import { priceText } from './money.js';
+import {
+  cellOf,
+  combinationsOf,
+  optionBody,
+  optionFields,
+  optionProblems,
+  variantsTarget,
+} from './product-options.js';
 
 export const PRODUCTS_PATH = '/store/products';
 export const NEW_PRODUCT_PATH = `${PRODUCTS_PATH}/new`;
@@ -9,12 +17,11 @@ export const productApi = (id) => `${PRODUCTS_API}/${id}`;
 export const LOST = ['NETWORK', 'TIMEOUT'];
 
 // The server has its own copy of these numbers, and both must change together.
-export const LIMITS = { name: 150, description: 5000, brand: 80, photos: 8, sku: 40 };
+export const LIMITS = { name: 150, description: 5000, brand: 80, photos: 8 };
 const TEXT_NAMES = {
   name: 'The product name',
   description: 'The description',
   brand: 'The brand',
-  sku: 'The stock code',
 };
 
 export const CONDITION_OPTIONS = [
@@ -32,7 +39,7 @@ export const STATUS_OPTIONS = [
 export const statusText = ({ status }) => STATUS_TEXT[status] ?? status;
 
 // The ids of the boxes, in the order of the page.
-export const PRODUCT_FIELDS = [
+const DETAIL_FIELDS = [
   'name',
   'categorySlug',
   'condition',
@@ -40,13 +47,25 @@ export const PRODUCT_FIELDS = [
   'description',
   'photoIds',
   'photosConfirmed',
-  'price',
-  'sku',
 ];
+export const productFields = (values) => [...DETAIL_FIELDS, ...optionFields(values)];
 
-// The form for a product with one price, or an empty one.
+// The form for a product, or an empty one. See product-options.js for "options" and "cells".
 export function productValues(product) {
-  const [variant] = product?.variants ?? [];
+  const options = (product?.options ?? []).map(({ name, values }, index) => ({
+    key: String(index),
+    name,
+    values,
+    typed: '',
+  }));
+  const sent = new Map(product?.variants.map((variant) => [JSON.stringify(variant.choices), variant]));
+  const cells = {};
+  for (const { key, choices } of combinationsOf(options)) {
+    const variant = sent.get(JSON.stringify(choices));
+    if (!variant) continue;
+    const { price, sku, active } = variant;
+    cells[key] = { price: priceText(price), sku, active };
+  }
   return {
     name: product?.name ?? '',
     categorySlug: product?.categorySlug ?? '',
@@ -55,10 +74,19 @@ export function productValues(product) {
     description: product?.description ?? '',
     photoIds: product?.photos.map(({ id }) => id) ?? [],
     photosConfirmed: Boolean(product?.photosConfirmedAt),
-    price: priceText(variant?.price ?? null),
-    sku: variant?.sku ?? '',
+    options,
+    cells,
   };
 }
+
+// What a person sees in the form, to compare. Prices that are remembered for combinations that
+// are not there now do not count as a change.
+export const visible = (values) =>
+  JSON.stringify({
+    ...values,
+    options: values.options.map(({ key, ...option }) => option),
+    cells: combinationsOf(values.options).map(({ key }) => cellOf(values, key)),
+  });
 
 // Only what would stop a draft from being saved. What publishing needs is the server's answer.
 export function productProblems(values) {
@@ -72,28 +100,27 @@ export function productProblems(values) {
         `It has ${length.toLocaleString('en')}`;
     }
   }
-  const { problem } = readPrice(values.price);
-  if (problem) problems.price = problem;
-  return problems;
+  return { ...problems, ...optionProblems(values) };
 }
 
 export function productBody(values) {
-  const { price, sku, ...details } = values;
+  const { options, cells, ...details } = values;
   return {
     ...details,
     // Without photos there is nothing to confirm.
     photosConfirmed: details.photosConfirmed && details.photoIds.length > 0,
-    options: [],
-    variants: [{ choices: [], price: readPrice(price).kobo, sku, active: true }],
+    ...optionBody(values),
   };
 }
 
-// The server names a price "variants" or "variants.0.price". Here it is the one price box.
-export function toFormFields(fields = {}) {
+// The server names a price "variants.0.price", and all of them together "variants".
+export function toFormFields(fields, values) {
   const renamed = {};
-  for (const [key, message] of Object.entries(fields)) {
-    const [first, , last] = key.split('.');
-    if (first === 'variants') renamed[last === 'sku' ? 'sku' : 'price'] = message;
+  for (const [key, message] of Object.entries(fields ?? {})) {
+    const [first, index, last] = key.split('.');
+    if (first === 'variants' && ['price', 'sku', 'active'].includes(last)) {
+      renamed[`${last}-${index}`] = message;
+    } else if (first === 'variants') renamed[variantsTarget(values)] = message;
     else renamed[first] = message;
   }
   return renamed;

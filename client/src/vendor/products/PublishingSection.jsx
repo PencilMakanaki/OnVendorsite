@@ -1,6 +1,6 @@
 import Button from '../../components/Button.jsx';
 import AskFirst from './AskFirst.jsx';
-import { PRODUCT_FIELDS, statusText, toFormFields } from './product-form.js';
+import { productFields, statusText, toFormFields } from './product-form.js';
 import { toSummary } from '../../features/account/form-helpers.js';
 
 const EXPLAIN = {
@@ -10,9 +10,18 @@ const EXPLAIN = {
   archived: 'This product is archived. It is kept, but it is not for sale. You can publish it again.',
 };
 
+// "values" is the form as it is now, so each link goes to a box that is really there.
 // What is still missing, and the buttons that publish, archive or delete.
-export default function PublishingSection({ product, headingRef, busy, onPublish, onArchive, onRemove }) {
-  const missing = toSummary(toFormFields(product.problems), PRODUCT_FIELDS);
+export default function PublishingSection({
+  product,
+  values,
+  headingRef,
+  busy,
+  onPublish,
+  onArchive,
+  onRemove,
+}) {
+  const missing = toSummary(toFormFields(product.problems, values), productFields(values));
   return (
     <section aria-labelledby="publishing-heading">
       <h2 id="publishing-heading" ref={headingRef} tabIndex={-1}>

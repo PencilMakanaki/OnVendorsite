@@ -1088,4 +1088,6 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     saved first. When a product was changed in another tab, what was typed stays until the vendor asks for
     the latest version. After a lost connection the page reads the real product or list before it says
     whether something was saved. A suspended store can look at its products but not change them. The limits
-    are in both the client and the server and must change together.
+    are in both the client and the server and must change together. Choices are added one at a time.
+    When a whole option is added, each combination keeps the price it had before, and a new choice starts
+    without a price. A removed choice gets its prices back if it is added again before saving.

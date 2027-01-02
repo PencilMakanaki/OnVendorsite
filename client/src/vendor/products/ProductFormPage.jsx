@@ -11,11 +11,9 @@ import { loadProductForm } from './load-products.js';
 import { PRODUCTS_PATH } from './product-form.js';
 
 // Why the form cannot be used, or an empty text.
-function refusal({ refused, canEdit, product, listing }) {
+function refusal({ refused, canEdit, listing }) {
   if (refused) return refused;
   if (!canEdit) return SUSPENDED_TEXT;
-  // Options get their own part of the form in 7.6b. Saving without it would delete them.
-  if (product?.options.length > 0) return 'Products with options cannot be changed here yet.';
   const count = listing ? Object.values(listing.counts).reduce((sum, n) => sum + n, 0) : 0;
   return listing && count >= listing.limit
     ? `You have ${listing.limit} products, which is the most a store can have.`

@@ -39,7 +39,7 @@ describe('prices', () => {
 
 describe('the product form', () => {
   it('sends the whole product, with the price in kobo', () => {
-    const values = { ...productValues(productData()), price: '20,000.50', sku: 'RS-1' };
+    const values = { ...productValues(productData()), cells: { '[]': { price: '20,000.50', sku: 'RS-1', active: false } } };
     expect(productBody(values)).toEqual({
       name: 'Red running shoe',
       description: 'Light shoes.',
@@ -62,23 +62,24 @@ describe('the product form', () => {
         name: ' ',
         description: 'a'.repeat(5001),
         brand: 'a'.repeat(81),
-        sku: 'a'.repeat(41),
-        price: 'cheap',
+        cells: { '[]': { price: 'cheap', sku: 'a'.repeat(41), active: true } },
       })
     ).toEqual({
       name: 'Enter the product name',
       description: 'The description must be 5,000 characters or fewer. It has 5,001',
       brand: 'The brand must be 80 characters or fewer. It has 81',
-      sku: 'The stock code must be 40 characters or fewer. It has 41',
-      price: 'Enter the price in naira, for example 15,000 or 15000.50',
+      'sku-0': 'The stock code must be 40 characters or fewer. It has 41',
+      'price-0': 'Enter the price in naira, for example 15,000 or 15000.50',
     });
   });
 
   it('puts the messages of the server at the right boxes', () => {
+    const values = productValues(null);
     expect(
-      toFormFields({ variants: 'A', 'variants.0.sku': 'B', 'photoIds.0': 'C', name: 'D' })
-    ).toEqual({ price: 'A', sku: 'B', photoIds: 'C', name: 'D' });
-    expect(toFormFields({ 'variants.0.price': 'E' })).toEqual({ price: 'E' });
+      toFormFields({ variants: 'A', 'variants.0.sku': 'B', 'photoIds.0': 'C', name: 'D' }, values)
+    ).toEqual({ 'price-0': 'A', 'sku-0': 'B', photoIds: 'C', name: 'D' });
+    expect(toFormFields({ 'variants.3.price': 'E' }, values)).toEqual({ 'price-3': 'E' });
+    expect(toFormFields(undefined, values)).toEqual({});
   });
 
   it('keeps the confirmation for another order of the photos, but not for other photos', () => {

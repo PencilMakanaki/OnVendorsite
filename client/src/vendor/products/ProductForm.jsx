@@ -8,20 +8,24 @@ import TextAreaField from '../../components/TextAreaField.jsx';
 import TextField from '../../components/TextField.jsx';
 import { splitServerError, toSummary } from '../../features/account/form-helpers.js';
 import { useUnsavedWarning } from '../../hooks/useUnsavedWarning.js';
+import OptionFields from './OptionFields.jsx';
 import PhotoFields from './PhotoFields.jsx';
+import { CombinationPrices, OnePrice } from './PriceFields.jsx';
 import PublishingSection from './PublishingSection.jsx';
 import {
   CONDITION_OPTIONS,
   LIMITS,
   PRODUCTS_PATH,
-  PRODUCT_FIELDS,
   productApi,
+  productFields,
   productPath,
   productProblems,
   productValues,
   toFormFields,
+  visible,
   withPhotos,
 } from './product-form.js';
+import { withCell, withOnePrice, withOptions } from './product-options.js';
 import { saveProduct } from './save-product.js';
 
 // The page is out of date, so it is loaded again and explains itself.
@@ -30,7 +34,7 @@ const CHANGED_TEXT =
   'This product was changed somewhere else after you opened it, so your changes were not saved. ' +
   'You can copy what you typed first. Loading the latest version replaces it.';
 const SAVE_TEXT = { draft: 'Save draft', published: 'Save and update', archived: 'Save changes' };
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const same = (a, b) => visible(a) === visible(b);
 
 // Adds a product ("data.product" is null) or edits one.
 export default function ProductForm({ api, data, onClosed }) {
@@ -47,6 +51,9 @@ export default function ProductForm({ api, data, onClosed }) {
   const busy = progress !== '';
   const unsaved = !same(values, productValues(product));
   useUnsavedWarning(unsaved);
+
+  const hasCombinations = values.options.some((option) => option.values.length > 0);
+  const onCell = (key, changes) => setValues((current) => withCell(current, key, changes));
 
   const change = (changes) => setValues((current) => ({ ...current, ...changes }));
 
@@ -78,7 +85,10 @@ export default function ProductForm({ api, data, onClosed }) {
       alertWith(CHANGED_TEXT, true);
       return;
     }
-    const split = splitServerError({ ...error, fields: toFormFields(error?.fields) }, PRODUCT_FIELDS);
+    const split = splitServerError(
+      { ...error, fields: toFormFields(error?.fields, values) },
+      productFields(values)
+    );
     if (Object.keys(split.fields).length > 0) showFields(split.fields);
     if (split.general) alertWith(split.general);
   }
@@ -148,7 +158,7 @@ export default function ProductForm({ api, data, onClosed }) {
 
   return (
     <>
-      <ErrorSummary errors={toSummary(errors, PRODUCT_FIELDS)} focusSignal={focusSignal} />
+      <ErrorSummary errors={toSummary(errors, productFields(values))} focusSignal={focusSignal} />
       <form noValidate onSubmit={handleSubmit}>
         <p>Only the name is needed to save a draft. You can add the rest later.</p>
         <h2>Details</h2>
@@ -191,22 +201,25 @@ export default function ProductForm({ api, data, onClosed }) {
           onConfirm={(photosConfirmed) => change({ photosConfirmed })}
           onMedia={setMedia}
         />
-        <h2>Price</h2>
-        <TextField
-          {...field('price')}
-          label="Price in naira"
-          hint="For example 15,000 or 15000.50."
-          inputMode="decimal"
-          autoComplete="off"
-          aria-required={undefined}
+        {!hasCombinations && <OnePrice values={values} errors={errors} onCell={onCell} />}
+        <OptionFields
+          options={values.options}
+          errors={errors}
+          onChange={(options) => {
+            // The combinations get other places, so old messages could be at the wrong box.
+            setErrors({});
+            setValues((current) => withOptions(current, options));
+          }}
+          onTyped={(options) => change({ options })}
         />
-        <TextField
-          {...field('sku')}
-          label="Stock code"
-          hint="Your own code for this product. Customers do not see it."
-          autoComplete="off"
-          optional
-        />
+        {hasCombinations && (
+          <CombinationPrices
+            values={values}
+            errors={errors}
+            onCell={onCell}
+            onPriceForAll={(price) => setValues((current) => withOnePrice(current, price))}
+          />
+        )}
         <div className="form-actions">
           <Button type="submit" busy={busy}>
             {SAVE_TEXT[product?.status ?? 'draft']}
@@ -229,6 +242,7 @@ export default function ProductForm({ api, data, onClosed }) {
       {product && (
         <PublishingSection
           product={product}
+          values={values}
           headingRef={publishingRef}
           busy={busy}
           onPublish={() => act('publish', 'Publishing…', 'the product is published.')}

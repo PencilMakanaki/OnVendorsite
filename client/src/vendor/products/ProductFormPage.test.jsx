@@ -137,7 +137,7 @@ describe('changing a product', () => {
     expect(await box('Price in naira')).toHaveAccessibleDescription(/Enter a price\./);
   });
 
-  it('only shows a product of a suspended store, one with options, and one that is not there', async () => {
+  it('only shows a product of a suspended store, options included, and says when one that is not there', async () => {
     const first = setup({ canEdit: false });
     expect(await screen.findByText(/Your store is suspended/)).toBeInTheDocument();
     expect(screen.getByText('₦15,000')).toBeInTheDocument();
@@ -146,12 +146,13 @@ describe('changing a product', () => {
     first.unmount();
 
     const second = setup({
+      canEdit: false,
       product: productData({
         options: [{ name: 'Size', values: ['40'] }],
         variants: [{ id: 'v1', choices: ['40'], price: null, sku: '', active: false }],
       }),
     });
-    expect(await screen.findByText(/Products with options cannot be changed here yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/Your store is suspended/)).toBeInTheDocument();
     expect(screen.getByText('Price for 40')).toBeInTheDocument();
     expect(screen.queryByLabelText('Product name')).not.toBeInTheDocument();
     second.unmount();

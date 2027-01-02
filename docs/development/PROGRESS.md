@@ -1015,3 +1015,13 @@ server, 7.6 product pages, 7.7 stock photo search, 7.8 public store and product 
   two saved changes (a description, and photos with their confirmation) and one product published.
 - Not verified yet: the database shows no product archived or deleted and no saved change of a name or a price,
   so those are covered only by the automated tests. NVDA is postponed (decision 153).
+
+### 7.6b: options and combinations (2 January 2027)
+- Built (decision 159): up to three options in the product form, a price, a stock code and "For sale" for every
+  combination, and one price for all. Products with options can now be changed.
+- Client tests: 548 in 59 files pass (run in two halves). The build works. The form was compared once with the
+  server's own rules, and what it sends was once saved, read back and published through the real server code in a
+  temporary database. No server file changed, so the full server tests were not run again.
+- Checked by hand by the owner, who reported the ten steps as working.
+- Not verified yet: the database shows no product saved with options, and no saved product change since the 7.6a
+  check, so saving options is covered only by the automated checks. NVDA is postponed (decision 153).

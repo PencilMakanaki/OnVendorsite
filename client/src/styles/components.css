@@ -420,3 +420,31 @@
   max-height: 24rem;
   overflow-y: auto;
 }
+
+/* The choices of an option, and the price boxes of each combination side by side when there is room. */
+.choice-list,
+.combination-list {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.choice-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) 0;
+  overflow-wrap: anywhere;
+}
+.combination-list > li {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+.combination-list h3 {
+  overflow-wrap: anywhere;
+}
+.combination-list__boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
