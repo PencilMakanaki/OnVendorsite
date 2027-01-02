@@ -10,18 +10,19 @@ export const toPicture = (asset) => ({
   urls: getImageStore().urls(asset.imageKey, SIZE_NAMES),
 });
 
-// Where the store uses a picture. Products join in 7.5.
-export function usesOf(asset, store) {
+// Where the store uses a picture. "inProducts" is the set of ids used by its products.
+export function usesOf(asset, store, inProducts) {
   const uses = [];
   if (store.logoId?.equals(asset._id)) uses.push('logo');
   if (store.bannerId?.equals(asset._id)) uses.push('banner');
+  if (inProducts.has(String(asset._id))) uses.push('product');
   return uses;
 }
 
-export const toVendorMedia = (asset, store) => ({
+export const toVendorMedia = (asset, store, inProducts) => ({
   ...toPicture(asset),
   bytes: asset.bytes,
   source: asset.source,
   uploadedAt: asset.createdAt,
-  usedAs: usesOf(asset, store),
+  usedAs: usesOf(asset, store, inProducts),
 });

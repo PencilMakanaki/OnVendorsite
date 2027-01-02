@@ -23,6 +23,8 @@ export function createApp(options = {}) {
   // CORS answers browser preflight requests itself, before any session check
   // or rate limit.
   app.use(createCors(env.portalOrigins));
+  // A product with 100 combinations and a long description needs more room than anything else.
+  app.use('/api/v1/vendor/store/products', express.json({ limit: '200kb' }));
   app.use(express.json({ limit: '10kb' }));
   app.use(cookieParser());
 

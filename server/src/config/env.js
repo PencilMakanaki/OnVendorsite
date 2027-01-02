@@ -122,6 +122,7 @@ export const env = {
   loginMaxDelaySeconds: readLoginMaxDelay(),
   maxBranchesPerStore: readStoreLimit('MAX_BRANCHES_PER_STORE', 20, 1000),
   maxMediaPerStore: readStoreLimit('MAX_MEDIA_PER_STORE', 200, 10000),
+  maxProductsPerStore: readStoreLimit('MAX_PRODUCTS_PER_STORE', 500, 100000),
   trustProxy: readTrustProxy(nodeEnv),
   rateLimits: parseRateLimits(process.env),
 };

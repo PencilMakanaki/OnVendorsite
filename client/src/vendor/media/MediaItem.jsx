@@ -4,7 +4,7 @@ import Button from '../../components/Button.jsx';
 import TextField from '../../components/TextField.jsx';
 import { formatSize, formatTime } from '../application/documents.js';
 import { STORE_PATH } from '../store/store-form.js';
-import { descriptionProblem, describeUses, pictureUrl } from './media.js';
+import { descriptionProblem, describeUses, howToFree, pictureUrl } from './media.js';
 
 // One picture. "mode" is '' , 'editing' or 'asking', and focus follows it: to the box or the
 // question, and back to the button that was pressed.
@@ -28,6 +28,7 @@ export default function MediaItem({ picture, canEdit, busy, onDescribe, onRemove
 
   const which = <span className="visually-hidden">{picture.description}</span>;
   const uses = describeUses(picture);
+  const free = howToFree(picture);
   // It may have come into use, in another tab, after the question was asked.
   const view = mode === 'asking' && uses ? '' : mode;
 
@@ -62,7 +63,7 @@ export default function MediaItem({ picture, canEdit, busy, onDescribe, onRemove
         <dt>Source</dt>
         <dd>{picture.source === 'upload' ? 'Uploaded by you' : picture.source}</dd>
         <dt>Used as</dt>
-        <dd>{uses ? `Your ${uses}` : 'Not used'}</dd>
+        <dd>{uses ? uses[0].toUpperCase() + uses.slice(1) : 'Not used'}</dd>
       </dl>
       {canEdit && view === 'editing' && (
         <form noValidate onSubmit={save}>
@@ -111,7 +112,10 @@ export default function MediaItem({ picture, canEdit, busy, onDescribe, onRemove
         <div ref={actionsRef}>
           {uses && (
             <p>
-              To delete this picture, first <Link to={STORE_PATH}>choose another {uses}</Link>.
+              To delete this picture, first{' '}
+              {free.shop && <Link to={STORE_PATH}>choose another picture for {free.shop}</Link>}
+              {free.shop && free.product && ' and '}
+              {free.product && 'take it out of every product that uses it'}.
             </p>
           )}
           <div className="form-actions">

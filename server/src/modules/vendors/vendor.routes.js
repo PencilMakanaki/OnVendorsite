@@ -13,12 +13,13 @@ import {
 } from './document.controller.js';
 import * as branches from '../branches/branch.controller.js';
 import * as media from '../media/media.controller.js';
+import * as products from '../products/product.controller.js';
 import { saveProfile, showStore } from '../stores/store.controller.js';
 import { SECTIONS } from './application.constants.js';
 import { requirePortal } from '../../middleware/portal.js';
 import { requireAuth } from '../../middleware/require-auth.js';
 import { requireRole } from '../../middleware/authorize.js';
-import { requireActiveStore } from '../../middleware/require-active-store.js';
+import { requireActiveStore, requireOwnStore } from '../../middleware/require-active-store.js';
 import { rateLimit } from '../../middleware/rate-limit.js';
 
 export function createVendorRouter(rateLimits) {
@@ -104,6 +105,16 @@ export function createVendorRouter(rateLimits) {
   router.post('/store/media/:mediaId/remove', ...mediaGuards, media.remove);
   router.post('/store/logo', ...mediaGuards, media.chooseLogo);
   router.post('/store/banner', ...mediaGuards, media.chooseBanner);
+
+  const productLimit = rateLimit({ action: 'product-save', ...rateLimits.applicationSave });
+  const productGuards = [productLimit, ...guards, requireActiveStore];
+  router.get('/store/products', ...guards, requireOwnStore, products.list);
+  router.get('/store/products/:productId', ...guards, requireOwnStore, products.show);
+  router.post('/store/products', ...productGuards, products.create);
+  router.post('/store/products/:productId', ...productGuards, products.update);
+  router.post('/store/products/:productId/publish', ...productGuards, products.publish);
+  router.post('/store/products/:productId/archive', ...productGuards, products.archive);
+  router.post('/store/products/:productId/remove', ...productGuards, products.remove);
 
   return router;
 }

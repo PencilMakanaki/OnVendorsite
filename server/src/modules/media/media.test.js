@@ -209,7 +209,7 @@ describe('the logo and the banner', () => {
     const res = await post(tokens, `/media/${id}/remove`, {});
     expect(res.status).toBe(409);
     expect(res.body.error).toMatchObject({ code: 'PICTURE_IN_USE' });
-    expect(res.body.error.message).toContain('your logo and your banner');
+    expect(res.body.error.message).toContain('as your logo and as your banner');
     expect(await imageFileCount()).toBe(3);
   });
 

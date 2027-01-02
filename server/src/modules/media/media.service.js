@@ -1,6 +1,7 @@
 import { env } from '../../config/env.js';
 import { getImageStore } from '../../providers/images/index.js';
 import { newImageKey } from '../../providers/images/local-images.js';
+import { Product } from '../products/product.model.js';
 import { changeStore } from '../stores/store-change.js';
 import { MediaAsset } from './media.model.js';
 import { usesOf } from './media.presenter.js';
@@ -17,6 +18,10 @@ async function discard(imageKey) {
 
 // Newest first.
 export const listMedia = (storeId) => MediaAsset.find({ storeId }).sort({ createdAt: -1, _id: -1 });
+
+// The ids of all pictures used by any product, archived ones included.
+export const picturesInProducts = async (storeId, session = null) =>
+  new Set((await Product.distinct('photos', { storeId }).session(session)).map(String));
 
 export const isLibraryFull = async (storeId) =>
   (await MediaAsset.countDocuments({ storeId })) >= env.maxMediaPerStore;
@@ -93,7 +98,7 @@ export async function removePicture({ vendor, mediaId, ip }) {
   const outcome = await changeStore({ vendor, ip }, async ({ store, session, audit }) => {
     const asset = await findOwn(store, mediaId, session);
     if (!asset) return { status: 'not_found' };
-    const uses = usesOf(asset, store);
+    const uses = usesOf(asset, store, await picturesInProducts(store._id, session));
     if (uses.length > 0) return { status: 'in_use', uses };
 
     await MediaAsset.deleteOne({ _id: asset._id }, { session });

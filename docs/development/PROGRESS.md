@@ -995,3 +995,12 @@ server, 7.6 product pages, 7.7 stock photo search, 7.8 public store and product 
   deletions, and a logo and a banner chosen.
 - Not verified yet: the database shows no saved change of a description and no change of the banner from middle
   to top or bottom, so those two are covered only by the automated tests. NVDA is postponed (decision 153).
+
+### 7.5: products on the server (1 January 2027)
+- Built (decision 158): the product and its combinations with their prices, the rules for publishing, and the
+  addresses under /api/v1/vendor/store/products to list, show, add, change, publish, archive and delete. No
+  screen uses them yet (7.6). The picture library now says when a product uses a picture.
+- Server tests: 656 in 60 files pass (run in two halves, with separate databases and folders, and with more time
+  for the database setup, because the computer was busy).
+- Client tests: 478 in 53 files pass (run in two halves). The build works.
+- Before launch: staff checks of products, and rules for health and wellness products.

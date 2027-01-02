@@ -23,13 +23,20 @@ export function descriptionProblem(text) {
     : '';
 }
 
-const USES = { logo: 'logo', banner: 'banner' };
+const USES = { logo: 'your logo', banner: 'your banner', product: 'a product photo' };
 export const USE_OPTIONS = [
   { value: 'logo', label: 'Used as the logo' },
   { value: 'banner', label: 'Used as the banner' },
+  { value: 'product', label: 'Used by a product' },
   { value: 'none', label: 'Not used' },
 ];
 export const describeUses = ({ usedAs }) => usedAs.map((use) => USES[use] ?? use).join(' and ');
+
+// What to do before a used picture can be deleted.
+export function howToFree({ usedAs }) {
+  const shop = usedAs.filter((use) => use !== 'product').map((use) => USES[use] ?? use);
+  return { shop: shop.join(' and '), product: usedAs.includes('product') };
+}
 
 export function filterMedia(media, { search, use }) {
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);

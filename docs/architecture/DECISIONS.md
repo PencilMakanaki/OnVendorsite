@@ -1057,3 +1057,23 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     cannot be deleted. Changes that depend on each other in one store take turns (changeStore, now also used
     for branches). Changes from the blueprint: deleting is a POST, "replace" means choosing another picture,
     and promotional banners and category images wait for the features that use them.
+
+## Approved 1 January 2027 (7.5: products on the server)
+
+158. **Products:** a product has a name, a description, a category, a condition (new, used or refurbished), an
+    optional brand, one to eight photos from the store's own library (the first is the main one), and up to
+    three options of up to twenty choices each. Every combination of the choices, 100 at most, has its own
+    price in whole kobo (1 naira to 1 billion naira), an optional stock code, and can be for sale or not. A
+    product without options has one price. A store can have 500 products (MAX_PRODUCTS_PER_STORE). A product
+    is a draft, published or archived. A draft needs only a name. Publishing needs everything customers need,
+    and a change that would leave a published product incomplete is refused as a whole. Only a draft that was
+    never published can be deleted. A combination that was on sale is kept but hidden when the vendor takes
+    it away, because orders will point to it, and the same one comes back if it is added again. The web
+    address is given at the first publishing and never changes. The vendor must confirm that the photos show
+    the real item, again when other photos are chosen, and stock photos are refused. A picture used by any
+    product, archived ones included, cannot be deleted. The whole product is sent with each change together
+    with its version, so an old tab cannot overwrite newer work. The audit log records which details changed,
+    and every changed price with the old and the new amount. Health and wellness products, which the
+    blueprint allows only where the law permits, stay drafts until the owner has proper advice. Nobody checks
+    products before they are published yet: checks by staff must be built before launch. Stock, weights and
+    sizes for delivery are Phase 8 and later.

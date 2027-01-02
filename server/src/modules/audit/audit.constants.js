@@ -25,6 +25,12 @@ export const AUDIT_ACTIONS = Object.freeze([
   'media.uploaded',
   'media.described',
   'media.deleted',
+  'product.created',
+  'product.updated',
+  'product.price_changed',
+  'product.published',
+  'product.archived',
+  'product.deleted',
 ]);
 
-export const AUDIT_TARGET_TYPES = Object.freeze(['application', 'document', 'store', 'branch', 'media', 'user', 'system']);
+export const AUDIT_TARGET_TYPES = Object.freeze(['application', 'document', 'store', 'branch', 'media', 'product', 'user', 'system']);

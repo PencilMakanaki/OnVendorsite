@@ -11,6 +11,7 @@ import {
   describePicture,
   isLibraryFull,
   listMedia,
+  picturesInProducts,
   removePicture,
   setBanner,
   setLogo,
@@ -39,12 +40,18 @@ const REFUSALS = {
   ],
 };
 
+const USE_TEXT = {
+  logo: 'as your logo',
+  banner: 'as your banner',
+  product: 'by one of your products',
+};
+
 function refuse(res, { status, uses }) {
   if (status === 'in_use') {
-    const where = uses.map((use) => `your ${use}`).join(' and ');
+    const where = uses.map((use) => USE_TEXT[use]).join(' and ');
     return res
       .status(409)
-      .json(failure('PICTURE_IN_USE', `This picture is ${where}. Choose another there first.`));
+      .json(failure('PICTURE_IN_USE', `This picture is used ${where}. Choose another there first.`));
   }
   const [code, name, message] = REFUSALS[status];
   return res.status(code).json(failure(name, message));
@@ -58,15 +65,23 @@ export async function list(req, res) {
       .status(403)
       .json(failure('NO_STORE', 'You can do this after your vendor application is approved.'));
   }
-  const media = await listMedia(store._id);
+  const [media, inProducts] = await Promise.all([
+    listMedia(store._id),
+    picturesInProducts(store._id),
+  ]);
   res.status(200).json({
     success: true,
     data: {
-      media: media.map((asset) => toVendorMedia(asset, store)),
+      media: media.map((asset) => toVendorMedia(asset, store, inProducts)),
       limit: env.maxMediaPerStore,
       canEdit: store.status === 'active',
     },
   });
+}
+
+async function sendPicture(res, { asset, store }, status) {
+  const picture = toVendorMedia(asset, store, await picturesInProducts(store._id));
+  res.status(status).json({ success: true, data: { picture } });
 }
 
 // The handlers below run after requireActiveStore.
@@ -89,9 +104,7 @@ export async function upload(req, res) {
     ip: req.ip,
   });
   if (result.status !== 'ok') return refuse(res, result);
-  res
-    .status(201)
-    .json({ success: true, data: { picture: toVendorMedia(result.asset, result.store) } });
+  await sendPicture(res, result, 201);
 }
 
 export async function describe(req, res) {
@@ -101,9 +114,7 @@ export async function describe(req, res) {
   if (!data) return;
   const result = await describePicture({ vendor: req.auth.user, mediaId, data, ip: req.ip });
   if (result.status !== 'ok') return refuse(res, result);
-  res
-    .status(200)
-    .json({ success: true, data: { picture: toVendorMedia(result.asset, result.store) } });
+  await sendPicture(res, result, 200);
 }
 
 export async function remove(req, res) {

@@ -104,10 +104,29 @@ describe('the library', () => {
     expect(shown.getByText('Uploaded by you')).toBeInTheDocument();
     expect(shown.getByText('Your logo')).toBeInTheDocument();
     expect(shown.queryByRole('button', { name: /Delete/ })).not.toBeInTheDocument();
-    expect(shown.getByRole('link', { name: 'choose another logo' })).toHaveAttribute('href', '/store');
+    expect(shown.getByRole('link', { name: 'choose another picture for your logo' })).toHaveAttribute('href', '/store');
     const image = container.querySelector('img');
     expect(image).toHaveAttribute('src', 'http://localhost:4000/api/v1/public/images/p1/small');
     expect(image).toHaveAttribute('alt', '');
+  });
+
+  it('says when products use a picture, filters by it, and explains how to free it', async () => {
+    const worn = pictureData('p4', { description: 'Green hat', usedAs: ['product'] });
+    const both = pictureData('p5', { description: 'White cap', usedAs: ['banner', 'product'] });
+    const { user } = setup({ list: [shoe, worn, both] });
+    await user.selectOptions(await screen.findByLabelText('Show'), 'Used by a product');
+    expect(names()).toEqual(['Green hat', 'White cap']);
+
+    expect(item('Green hat').getByText('A product photo')).toBeInTheDocument();
+    expect(item('Green hat').getByText(/^To delete/)).toHaveTextContent(
+      'To delete this picture, first take it out of every product that uses it.'
+    );
+    expect(item('Green hat').queryByRole('link')).not.toBeInTheDocument();
+    expect(item('White cap').getByText('Your banner and a product photo')).toBeInTheDocument();
+    expect(item('White cap').getByText(/^To delete/)).toHaveTextContent(
+      'first choose another picture for your banner and take it out of every product that uses it.'
+    );
+    expect(screen.queryByRole('button', { name: /^Delete/ })).not.toBeInTheDocument();
   });
 
   it('searches the descriptions and filters by use, and says how many are left', async () => {

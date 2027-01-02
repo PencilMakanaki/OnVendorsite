@@ -1,14 +1,13 @@
 import { MAX_SLUG_LENGTH } from './store.constants.js';
 
-const FALLBACK = 'store';
 const ROOM_FOR_NUMBER = 10;
 
 // Hausa letters that do not separate into a plain letter and a mark.
 const PLAIN_LETTERS = { ɓ: 'b', ɗ: 'd', ƙ: 'k', ƴ: 'y' };
 
 // "Vee & Sons' Stores" becomes "vee-and-sons-stores". Marks are dropped, so "Ọlá" becomes "ola".
-// A name with no usable letters becomes "store".
-export function slugFromName(name) {
+// A name with no usable letters becomes the fallback.
+export function slugFromName(name, fallback = 'store') {
   const slug = String(name ?? '')
     .toLowerCase()
     .normalize('NFKD')
@@ -19,7 +18,7 @@ export function slugFromName(name) {
     .replace(/[^a-z0-9]+/g, '-')
     .slice(0, MAX_SLUG_LENGTH - ROOM_FOR_NUMBER)
     .replace(/^-+|-+$/g, '');
-  return slug || FALLBACK;
+  return slug || fallback;
 }
 
 // The name itself if it is free, otherwise the first free number from 2.
