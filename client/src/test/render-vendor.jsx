@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
 import VendorApp from '../vendor/VendorApp.jsx';
-import { branchListing, documentListing, mediaListing } from './application-data.js';
+import { branchListing, documentListing, mediaListing, productListing } from './application-data.js';
 import { createFakeApi, customerUser, errorReply, okReply, sessionData } from './fake-api.js';
 
 export const vendorUser = { ...customerUser, role: 'vendor' };
@@ -21,6 +21,7 @@ const signedOut = errorReply(401, { code: 'UNAUTHENTICATED', message: 'Please lo
 
 // "session" is null for a signed-out visitor. "application" answers GET /vendor/application
 // "categories" answers GET /public/categories, "documents" GET /vendor/application/documents,
+// "products" gets the rest of the address after /vendor/store/products,
 // "store" GET /vendor/store, "branches" and "media" the
 // addresses under it, and "checks" and "history" the addresses with those names.
 export function renderVendor({
@@ -34,6 +35,7 @@ export function renderVendor({
   store = async () => okReply({ store: null }),
   branches = async () => okReply(branchListing()),
   media = async () => okReply(mediaListing()),
+  products = async () => okReply(productListing()),
   post,
   upload,
 } = {}) {
@@ -50,6 +52,9 @@ export function renderVendor({
     if (path === '/vendor/store') return store();
     if (path === '/vendor/store/branches') return branches();
     if (path === '/vendor/store/media') return media();
+    if (path.startsWith('/vendor/store/products')) {
+      return products(path.slice('/vendor/store/products'.length));
+    }
     throw new Error(`Unexpected GET ${path}`);
   });
   const view = render(

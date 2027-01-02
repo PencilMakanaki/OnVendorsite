@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { checkAccessibility } from '../../test/axe.js';
-import { applicationData, branchData, branchListing, pictureData, storeData } from '../../test/application-data.js';
+import { applicationData, branchData, branchListing, pictureData, productLine, productListing, storeData } from '../../test/application-data.js';
 import { errorReply, okReply } from '../../test/fake-api.js';
 import { renderVendor, vendorSession } from '../../test/render-vendor.jsx';
 
@@ -47,6 +47,18 @@ describe('the store on the home page', () => {
     expect(await screen.findByText(/Your store is suspended/)).toBeInTheDocument();
     expect(valueOf('Status')).toHaveTextContent('Suspended');
     expect(screen.queryByRole('link', { name: /Edit/ })).not.toBeInTheDocument();
+  });
+
+  it('counts the products and links to them, also when the store is suspended', async () => {
+    const list = ['published', 'published', 'draft'].map((status, i) => productLine({ id: `d${i}`, status }));
+    const first = home({ products: async () => okReply(productListing(list)) });
+    expect(await screen.findByRole('link', { name: 'Manage your products' })).toHaveAttribute('href', '/store/products');
+    expect(valueOf('Products')).toHaveTextContent('2 published, 1 draft');
+    first.unmount();
+
+    home({ store: storeData({ status: 'suspended' }) });
+    expect(await screen.findByRole('link', { name: 'See your products' })).toBeInTheDocument();
+    expect(valueOf('Products')).toHaveTextContent('None added yet');
   });
 
   it('counts the branches and links to them, also when the store is suspended', async () => {

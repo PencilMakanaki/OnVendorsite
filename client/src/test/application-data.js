@@ -160,3 +160,53 @@ export const mediaListing = (media = [], overrides = {}) => ({
   canEdit: true,
   ...overrides,
 });
+
+// A product as the API sends it (toVendorProduct on the server): complete, but still a draft.
+export const productData = (overrides = {}) => ({
+  id: 'd1',
+  version: 1,
+  status: 'draft',
+  slug: null,
+  canDelete: true,
+  name: 'Red running shoe',
+  description: 'Light shoes.',
+  categorySlug: 'fashion',
+  condition: 'new',
+  brand: '',
+  photos: [pictureData('p1')],
+  photosConfirmedAt: '2027-01-01T12:00:00.000Z',
+  options: [],
+  variants: [{ id: 'v1', choices: [], price: 1500000, sku: '', active: true }],
+  problems: {},
+  updatedAt: '2027-01-01T12:00:00.000Z',
+  ...overrides,
+});
+
+// One line of GET /vendor/store/products (toProductSummary on the server).
+export const productLine = (overrides = {}) => ({
+  id: 'd1',
+  name: 'Red running shoe',
+  status: 'draft',
+  photo: pictureData('p1'),
+  priceFrom: 1500000,
+  priceTo: 1500000,
+  combinations: 1,
+  updatedAt: '2027-01-01T12:00:00.000Z',
+  ...overrides,
+});
+
+// What GET /vendor/store/products answers.
+export const productListing = (products = [], overrides = {}) => ({
+  products,
+  counts: {
+    draft: products.filter(({ status }) => status === 'draft').length,
+    published: products.filter(({ status }) => status === 'published').length,
+    archived: products.filter(({ status }) => status === 'archived').length,
+  },
+  page: 1,
+  pageSize: 20,
+  total: products.length,
+  limit: 500,
+  canEdit: true,
+  ...overrides,
+});

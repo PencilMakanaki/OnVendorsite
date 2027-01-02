@@ -1004,3 +1004,14 @@ server, 7.6 product pages, 7.7 stock photo search, 7.8 public store and product 
   for the database setup, because the computer was busy).
 - Client tests: 478 in 53 files pass (run in two halves). The build works.
 - Before launch: staff checks of products, and rules for health and wellness products.
+
+### 7.6a: the product list and form (2 January 2027)
+- Built (decision 159): the list at /store/products (search, filter, pages), the form that adds or changes a
+  product with one price, its photos, publishing, archiving and deleting, and the number of products on the
+  home page. Products with options can only be looked at until 7.6b.
+- Client tests: 532 in 57 files pass (run in two halves). The build works. What the form sends was also compared
+  once with the server's own rules. No server file changed, so the server tests were not run again.
+- Checked by hand by the owner, who reported the ten steps as working. The database shows two products added,
+  two saved changes (a description, and photos with their confirmation) and one product published.
+- Not verified yet: the database shows no product archived or deleted and no saved change of a name or a price,
+  so those are covered only by the automated tests. NVDA is postponed (decision 153).

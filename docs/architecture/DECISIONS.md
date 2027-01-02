@@ -1077,3 +1077,15 @@ cat >> docs/architecture/DECISIONS.md << 'EOF'
     blueprint allows only where the law permits, stay drafts until the owner has proper advice. Nobody checks
     products before they are published yet: checks by staff must be built before launch. Stock, weights and
     sizes for delivery are Phase 8 and later.
+
+## Approved 2 January 2027 (7.6: the product pages)
+
+159. **Product pages:** built in two parts: the list and the form for products with one price (7.6a), then
+    options and combinations (7.6b). A price is typed in naira and turned into whole kobo from its digits,
+    never by calculating with fractions. Photos are ticked in the library and put in order with buttons, so
+    no dragging is needed. Choosing other photos takes away the confirmation that they show the real item,
+    and the page says so. Publishing and archiving work only on what is saved, so unsaved changes must be
+    saved first. When a product was changed in another tab, what was typed stays until the vendor asks for
+    the latest version. After a lost connection the page reads the real product or list before it says
+    whether something was saved. A suspended store can look at its products but not change them. The limits
+    are in both the client and the server and must change together.
